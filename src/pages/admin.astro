@@ -1,0 +1,77 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+---
+
+<Layout title="Redaktionsbereich | Tech & Gadget Guide" description="Interner Bereich zur Erstellung von Artikelentwürfen.">
+  <Header />
+  <main class="app-layout my-10 max-w-3xl">
+    <p class="text-sm font-semibold uppercase tracking-widest text-accent">Interner Bereich</p>
+    <h1 class="mt-2 text-3xl font-bold">KI-Artikel erstellen</h1>
+    <p class="mt-3 text-foreground/70">Erstelle einen Artikelentwurf. Er wird privat in GitHub gespeichert und nicht automatisch veröffentlicht.</p>
+
+    <form id="draft-form" class="mt-8 space-y-5 rounded-2xl border border-border p-5 sm:p-7">
+      <label class="block">
+        <span class="mb-2 block font-semibold">Admin-Schlüssel</span>
+        <input id="admin-token" type="password" autocomplete="off" required class="w-full rounded-lg border border-border bg-background px-3 py-3" placeholder="Dein ADMIN_TOKEN" />
+        <span class="mt-1 block text-xs text-foreground/60">Wird nur für diese Anfrage verwendet und nicht gespeichert.</span>
+      </label>
+      <label class="block">
+        <span class="mb-2 block font-semibold">Artikelthema</span>
+        <input id="topic" type="text" maxlength="180" required class="w-full rounded-lg border border-border bg-background px-3 py-3" placeholder="z. B. Gaming-Monitor für PS5 auswählen" />
+      </label>
+      <label class="block">
+        <span class="mb-2 block font-semibold">Zielgruppe (optional)</span>
+        <input id="audience" type="text" class="w-full rounded-lg border border-border bg-background px-3 py-3" placeholder="z. B. Einsteiger mit kleinem Budget" />
+      </label>
+      <button id="submit-button" type="submit" class="rounded-lg bg-accent px-5 py-3 font-semibold text-white disabled:opacity-50">Artikelentwurf erstellen</button>
+      <p id="status" role="status" aria-live="polite" class="text-sm text-foreground/70"></p>
+      <div id="result" class="hidden rounded-xl border border-border p-4">
+        <h2 class="font-bold">Entwurf gespeichert</h2>
+        <p id="saved-path" class="mt-2 break-all text-sm"></p>
+        <p class="mt-2 text-sm text-foreground/70">Der Beitrag hat draft: true und ist nicht öffentlich sichtbar. Bitte Fakten, Quellen und Aktualität prüfen.</p>
+      </div>
+    </form>
+  </main>
+  <Footer />
+</Layout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("#draft-form");
+  const tokenInput = document.querySelector<HTMLInputElement>("#admin-token");
+  const topicInput = document.querySelector<HTMLInputElement>("#topic");
+  const audienceInput = document.querySelector<HTMLInputElement>("#audience");
+  const button = document.querySelector<HTMLButtonElement>("#submit-button");
+  const status = document.querySelector<HTMLParagraphElement>("#status");
+  const result = document.querySelector<HTMLDivElement>("#result");
+  const savedPath = document.querySelector<HTMLParagraphElement>("#saved-path");
+
+  form?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!tokenInput?.value || !topicInput?.value || !button || !status || !result || !savedPath) return;
+    button.disabled = true;
+    status.textContent = "Die KI erstellt den Artikel. Das kann etwas dauern …";
+    result.classList.add("hidden");
+    try {
+      const response = await fetch("/api/draft", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + tokenInput.value
+        },
+        body: JSON.stringify({ topic: topicInput.value, audience: audienceInput?.value || "" })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Die Anfrage ist fehlgeschlagen.");
+      savedPath.textContent = data.path || "In GitHub gespeichert";
+      result.classList.remove("hidden");
+      status.textContent = "Fertig! Der Entwurf wurde gespeichert.";
+      tokenInput.value = "";
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : "Unbekannter Fehler.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
