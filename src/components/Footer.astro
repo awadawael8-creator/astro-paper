@@ -1,6 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import Socials from "./Socials.astro";
+import { getRelativeLocaleUrl } from "astro:i18n";
 import { useTranslations } from "@/i18n";
 
 type Props = {
@@ -8,18 +9,16 @@ type Props = {
 } & HTMLAttributes<"footer">;
 
 const { noMarginTop = false, class: className, ...attrs } = Astro.props;
-
 const t = useTranslations(Astro.currentLocale);
 const currentYear = new Date().getFullYear();
+const locale = Astro.currentLocale ?? "de";
 ---
 
 <footer
   class:list={["app-layout", { "mt-auto": !noMarginTop }, className]}
   {...attrs}
 >
-  <div
-    class="border-border flex flex-col items-center justify-between border-t py-6 sm:flex-row-reverse sm:py-4"
-  >
+  <div class="border-border flex flex-col items-center justify-between border-t py-6 sm:flex-row-reverse sm:py-4">
     <Socials />
     <div class="my-2 flex flex-col items-center whitespace-nowrap sm:flex-row">
       <span>{t.footer.copyright} &#169; {currentYear}</span>
@@ -27,4 +26,9 @@ const currentYear = new Date().getFullYear();
       <span>{t.footer.allRightsReserved}</span>
     </div>
   </div>
+  <nav aria-label="Rechtliche Informationen" class="flex flex-wrap justify-center gap-x-5 gap-y-2 pb-6 text-sm text-foreground/70">
+    <a class="hover:text-accent underline underline-offset-4" href={getRelativeLocaleUrl(locale, "impressum")}>Impressum</a>
+    <a class="hover:text-accent underline underline-offset-4" href={getRelativeLocaleUrl(locale, "datenschutz")}>Datenschutz</a>
+    <a class="hover:text-accent underline underline-offset-4" href={getRelativeLocaleUrl(locale, "about")}>Über uns</a>
+  </nav>
 </footer>
