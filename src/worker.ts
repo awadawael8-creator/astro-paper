@@ -53,7 +53,8 @@ export default {
       const title = (titleMatch?.[1] || topic).replace(/["\r\n]/g, "").trim().slice(0, 120);
       const slug = topic.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "artikel-entwurf";
       const date = new Date().toISOString();
-      const filename = slug + "-" + date.slice(0, 10) + ".md";
+      const timeKey = date.slice(0, 19).replace(/[-:T]/g, "") + "-" + crypto.randomUUID().slice(0, 8);
+      const filename = slug + "-" + timeKey + ".md";
       const escapeYaml = (value: string) => value.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/[\r\n]/g, " ");
       const frontmatter = [
         "---",
