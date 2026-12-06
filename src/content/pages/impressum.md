@@ -20,7 +20,9 @@ E-Mail: [awadawael8@gmail.com](mailto:awadawael8@gmail.com)
 
 ## Weitere Angaben
 
-Es handelt sich um ein nicht im Handelsregister eingetragenes Einzelunternehmen. Eine Umsatzsteuer-Identifikationsnummer wird hier nicht angegeben, da uns für diese Website keine entsprechende Nummer mitgeteilt wurde.
+Rechtsform: Einzelunternehmen (nicht im Handelsregister eingetragen).
+
+Eine Umsatzsteuer-Identifikationsnummer oder Wirtschafts-Identifikationsnummer wird nur ergänzt, sofern eine solche Nummer zugeteilt wurde und für die Anbieterkennzeichnung anzugeben ist.
 
 ## Verantwortlich für journalistisch-redaktionelle Inhalte
 
