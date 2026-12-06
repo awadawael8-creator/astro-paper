@@ -1,24 +1,27 @@
 ---
 title: "Über uns"
-description: "Was Tech & Gadget Guide macht und wie unsere Ratgeber entstehen."
+description: "Was Tech & Gadget Guide macht, wie unsere Ratgeber entstehen und wie wir mit möglichen Affiliate-Links umgehen."
 ---
 
 # Über Tech & Gadget Guide
 
-Tech & Gadget Guide soll dir helfen, Technik, Gaming-Zubehör und Gadgets besser zu verstehen und Kaufentscheidungen nachvollziehbar zu treffen.
+Tech & Gadget Guide ist ein unabhängiges Informationsangebot rund um Gaming, Hardware, Audio und praktische Gadgets. Unser Ziel: Technik verständlich machen und dir helfen, Produkte anhand nachvollziehbarer Kriterien zu vergleichen.
 
-## Unser Anspruch
+## Unsere redaktionellen Grundsätze
 
-- Verständliche Erklärungen statt unnötigem Fachjargon.
-- Klare Kriterien für Produktvergleiche.
-- Herstellerangaben und wichtige Details prüfen.
-- Unsicherheiten und fehlende Informationen offen benennen.
-- Kommerzielle Beziehungen transparent kennzeichnen.
+- **Verständlich:** Wir erklären Fachbegriffe und technische Unterschiede in klarer Sprache.
+- **Nachvollziehbar:** Wir nennen die Kriterien, auf denen eine Kaufhilfe basiert.
+- **Sorgfältig:** Technische Angaben sollen anhand von Herstellerinformationen und weiteren verlässlichen Quellen geprüft werden.
+- **Transparent:** Unsicherheiten, Einschränkungen und kommerzielle Beziehungen werden offengelegt.
 
-## Transparenz
+## Wie wir Inhalte erstellen
 
-Diese Website befindet sich im Aufbau. Zum jetzigen Zeitpunkt bestehen keine aktiven Affiliate-Partnerschaften. Falls künftig Affiliate-Links verwendet werden, werden diese deutlich gekennzeichnet. Eine Provision soll unsere redaktionelle Bewertung nicht beeinflussen.
+Unsere Ratgeber sollen dir helfen, die passende Lösung für deinen Bedarf und dein Budget zu finden. Ein hoher Preis ist nicht automatisch ein Qualitätsmerkmal. Entscheidend sind Kompatibilität, tatsächlicher Nutzen, Verarbeitung, Garantie und Gesamtkosten.
 
-## Kontakt
+## Werbung und Affiliate-Links
 
-Kontaktmöglichkeiten werden vor dem öffentlichen Start ergänzt.
+Zum aktuellen Stand bestehen keine aktiven Affiliate-Partnerschaften. Sollte sich das ändern, kennzeichnen wir entsprechende Links deutlich. Wenn du über einen solchen Link einkaufst, kann uns eine Provision zufließen. Für dich entsteht dadurch grundsätzlich kein zusätzlicher Kaufpreis. Eine mögliche Vergütung soll unsere redaktionelle Einschätzung nicht bestimmen.
+
+## Kontakt und Anbieterinformationen
+
+Die vollständigen Anbieter- und Kontaktangaben werden vor dem geschäftlichen Betrieb ergänzt. Bis dahin ist diese Website ein redaktionelles Informationsprojekt und bietet keine individuelle Kaufvermittlung an.
