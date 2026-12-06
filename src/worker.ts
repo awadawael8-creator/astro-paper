@@ -23,7 +23,7 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/health" && request.method === "GET") {
-      return json({ ok: true, service: "tech-gadget-guide-ai", model: MODEL });
+      return json({ ok: true, service: "tech-gadget-guide-ai", model: MODEL, adminConfigured: Boolean(env.ADMIN_TOKEN) });
     }
 
     if (url.pathname === "/api/draft" && request.method === "POST") {
