@@ -7,11 +7,9 @@ import Footer from "@/components/Footer.astro";
 import Card from "@/components/Card.astro";
 import LinkButton from "@/components/LinkButton.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
-import { useTranslations } from "@/i18n";
 import config from "@/config";
 
 const locale = Astro.currentLocale ?? config.site.lang;
-const t = useTranslations(locale);
 const posts = await getCollection("posts");
 const sortedPosts = getSortedPosts(posts);
 const relevantTags = new Set(["gaming", "technik", "gadgets", "kaufberatung", "zubehör", "hardware", "audio"]);
@@ -66,7 +64,7 @@ const aboutPath = getRelativeLocaleUrl(locale, "about");
           <h3 class="mt-4 text-lg font-semibold group-hover:text-accent">Audio</h3>
           <p class="mt-2 text-sm text-foreground/65">Headsets, Kopfhörer und Sound.</p>
         </a>
-        <a href={getRelativeLocaleUrl(locale, "tags/gadgets")} class="group rounded-2xl border border-border p-5 transition hover:border-accent hover:bg-accent/5">
+        <a href={getRelativeLocaleUrl(locale, "tags/zubehör")} class="group rounded-2xl border border-border p-5 transition hover:border-accent hover:bg-accent/5">
           <span class="text-3xl" aria-hidden="true">⚡</span>
           <h3 class="mt-4 text-lg font-semibold group-hover:text-accent">Gadgets</h3>
           <p class="mt-2 text-sm text-foreground/65">Nützliche Helfer für den Alltag.</p>
