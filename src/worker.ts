@@ -1,7 +1,7 @@
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   AI: {
-    run(model: string, input: { messages: Array<{ role: "system" | "user"; content: string }> }): Promise<{ response?: string } | string>;
+    run(model: string, input: { messages: Array<{ role: "system" | "user"; content: string }>; max_tokens?: number; temperature?: number }): Promise<{ response?: string } | string>;
   };
   ADMIN_TOKEN?: string;
   GITHUB_TOKEN?: string;
@@ -31,14 +31,23 @@ export default {
       const topic = body.topic?.trim();
       if (!topic || topic.length > 180) return json({ error: "Please provide a topic (1–180 characters)." }, 400);
       const audience = body.audience?.trim() || "deutschsprachige Einsteiger und Kaufinteressierte";
-      const result = await env.AI.run(MODEL, {
-        messages: [
-          { role: "system", content: "Du bist Redakteur eines deutschsprachigen Technik- und Gaming-Ratgebers. Erstelle einen sorgfältigen Artikelentwurf in Markdown. Erfinde keine Preise, Verfügbarkeiten, Testergebnisse, Quellen oder Produktspezifikationen. Markiere prüfpflichtige aktuelle Angaben mit [REDaktionell prüfen]. Keine Affiliate-Links und keine Behauptung eigener Produkttests. Schreibe klar und hilfreich. Gib nur den Artikelinhalt zurück." },
-          { role: "user", content: "Erstelle einen ausführlichen Artikelentwurf zum Thema: \"" + topic + "\". Zielgruppe: " + audience + ". Mit präzisem Titel, Einleitung, H2/H3-Abschnitten, Checkliste und Fazit. Markiere aktuelle Angaben zur Prüfung." }
-        ]
-      });
+      let result: { response?: string } | string;
+      try {
+        result = await env.AI.run(MODEL, {
+          max_tokens: 3000,
+          temperature: 0.35,
+          messages: [
+            { role: "system", content: "Du bist Chefredakteur eines seriösen deutschsprachigen Technik- und Gaming-Ratgebers. Schreibe einen vollständigen, substanziellen Artikelentwurf in gutem Deutsch und Markdown. Umfang: ungefähr 900 bis 1.200 Wörter. WICHTIG: Beende den Artikel vollständig; niemals mitten im Satz oder Abschnitt abbrechen. Erfinde niemals konkrete Produktmodelle, Preise, Rabatte, Verfügbarkeiten, Testergebnisse, Messwerte, Quellen, URLs oder technische Spezifikationen. Wenn das Thema konkrete Kaufempfehlungen verlangt, erkläre stattdessen nachvollziehbare Produktkategorien und Auswahlkriterien und setze an Stellen, an denen aktuelle Modellvergleiche nötig sind, den Hinweis [REDaktionell recherchieren: konkrete Modelle und aktuelle Preise ergänzen]. Keine Affiliate-Links und keine Behauptung eigener Produkttests. Keine unbelegten Superlative. Verwende eine klare Struktur mit genau diesen Bestandteilen: aussagekräftige H1; kurze Einleitung; Inhaltsübersicht; mindestens fünf sinnvolle H2-Abschnitte; konkrete Kriterien und typische Fehler; eine übersichtliche Vergleichstabelle mit Kategorien, Vorteilen, Nachteilen und geeignetem Nutzertyp (ohne erfundene Modelle oder Preise); praktische Kauf-Checkliste; Fazit; abschließender Abschnitt \"Was vor Veröffentlichung noch geprüft werden muss\" mit konkreten Prüfpunkten. Schreibe nutzerorientiert, vermeide Wiederholungen und leere Werbesprache. Gib ausschließlich den Artikelinhalt zurück." },
+            { role: "user", content: "Erstelle einen vollständigen redaktionellen Artikelentwurf zum Thema: \"" + topic + "\". Zielgruppe: " + audience + ". Der Text muss in sich abgeschlossen sein, mindestens 700 Wörter umfassen und mit einem vollständigen Fazit enden. Falls aktuelle Produktinformationen erforderlich wären, kennzeichne sie zur Recherche statt sie zu erfinden." }
+          ]
+        });
+      } catch (error) {
+        return json({ error: "Die KI-Erstellung ist fehlgeschlagen.", details: String(error).slice(0, 300) }, 502);
+      }
       const draft = typeof result === "string" ? result : result.response;
-      if (!draft) return json({ error: "The AI model returned no text." }, 502);
+      if (!draft || draft.trim().length < 3000 || !/^##?\s+.+/m.test(draft) || !/Fazit/i.test(draft)) {
+        return json({ error: "Der KI-Entwurf war unvollständig und wurde deshalb nicht in GitHub gespeichert. Bitte erneut versuchen.", details: "Die Mindestlänge oder die erforderliche Artikelstruktur wurde nicht erreicht." }, 502);
+      }
 
       const titleMatch = draft.match(/^#\s+(.+)$/m);
       const title = (titleMatch?.[1] || topic).replace(/["\r\n]/g, "").trim().slice(0, 120);
