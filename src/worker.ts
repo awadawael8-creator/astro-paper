@@ -61,8 +61,8 @@ export default {
 
       const sourcePack = research.map((item, index) => {
         const extracted = (item.raw_content || item.content || "").slice(0, 6500);
-        return "[" + (index + 1) + "] " + (item.title || "Quelle") + "\\nURL: " + item.url + "\\nInhalt: " + extracted;
-      }).join("\\n\\n");
+        return "[" + (index + 1) + "] " + (item.title || "Quelle") + "\nURL: " + item.url + "\nInhalt: " + extracted;
+      }).join("\n\n");
 
       let result: { response?: string } | string;
       try {
@@ -78,7 +78,7 @@ export default {
         return json({ error: "Die KI-Erstellung ist fehlgeschlagen.", details: String(error).slice(0, 300) }, 502);
       }
       const draft = typeof result === "string" ? result : result.response;
-      const sourceCount = (draft?.match(/\\[\\d+\\]/g) || []).length;
+      const sourceCount = (draft?.match(/\[\d+\]/g) || []).length;
       if (!draft || draft.trim().length < 3500 || !/^##?\\s+.+/m.test(draft) || !/Fazit/i.test(draft) || !/Quellen/i.test(draft) || sourceCount < 3) {
         return json({ error: "Der recherchierte Artikel war unvollständig oder nicht ausreichend belegt und wurde deshalb nicht gespeichert.", details: "Erforderlich sind mindestens 3 Quellenverweise, ein vollständiger Artikel, Quellenliste und Fazit. Bitte Thema präzisieren oder erneut versuchen." }, 502);
       }
