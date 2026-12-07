@@ -79,7 +79,7 @@ export default {
       }
       const draft = typeof result === "string" ? result : result.response;
       const sourceCount = (draft?.match(/\[\d+\]/g) || []).length;
-      if (!draft || draft.trim().length < 3000 || !/^#\\s+.+/m.test(draft) || !/Fazit/i.test(draft) || !/Quellen/i.test(draft) || sourceCount < 3) {
+      if (!draft || draft.trim().length < 3000 || !/^#\s+.+/m.test(draft) || !/Fazit/i.test(draft) || !/Quellen/i.test(draft) || sourceCount < 3) {
         return json({ error: "Der recherchierte Artikel war unvollständig oder nicht ausreichend belegt und wurde deshalb nicht gespeichert.", details: "Erforderlich sind mindestens 3 Quellenverweise, ein vollständiger Artikel, Quellenliste und Fazit. Bitte Thema präzisieren oder erneut versuchen." }, 502);
       }
 
