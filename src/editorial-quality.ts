@@ -36,7 +36,7 @@ export function qualityCheck(markdown: string, sources: Source[]): QualityReport
   if (sources.length < 4 || domains.size < 3) issues.push("Zu wenig unterschiedliche Recherchequellen (mindestens 4 URLs aus 3 Domains).");
   if (words < 750) issues.push("Artikel zu kurz: mindestens 750 Wörter.");
   if (words > 1900) issues.push("Artikel zu lang: maximal 1900 Wörter.");
-  if (!/^#\s+\S.+/m.test(text) || headings.filter(h=>/^##/.test("##"+h)).length < 5 || (text.match(/^##\s+/gm)||[]).length < 5) issues.push("Unzureichende Artikelstruktur.");
+  if (!/^#\s+\S.+/m.test(text) || (text.match(/^##\s+/gm)||[]).length < 5) issues.push("Unzureichende Artikelstruktur.");
   for (const section of ["Fazit","Quellen","Kauf-Checkliste","Redaktioneller Prüfbedarf"]) if (!headings.some(h=>h.toLowerCase().includes(section.toLowerCase()))) issues.push("Abschnitt fehlt: "+section);
   if (!/\|[^\n]+\|\s*\n\|\s*:?-{3,}/.test(text)) issues.push("Vergleichstabelle fehlt.");
   if (uniqueRefs.size < 4 || refs.length < 6) issues.push("Zu wenige Quellenbelege im Fließtext.");
