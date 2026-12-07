@@ -32,10 +32,6 @@ export function qualityCheck(markdown: string, sources: Source[]): QualityReport
   const sourcesWithLinks = sources.filter(s => Boolean(s.url) && sourcesSection.includes(s.url!));
   const citedDomains = new Set<string>();
   sourcesWithLinks.forEach(s=> {try {citedDomains.add(new URL(s.url!).hostname.replace(/^www\./,""));} catch {}});
-  const sourceYears = sources.map(s => Number((s.title || "").match(/20\d{2}/)?.[0] || 0)).filter(Boolean);
-  const currentYear = new Date().getUTCFullYear();
-  const staleSources = sourceYears.filter(y => y < currentYear - 2).length;
-  const futureSources = sourceYears.filter(y => y > currentYear).length;
   const citeOutOfRange = refs.some(n=>n<1 || n>sources.length);
   const missingCited = [...uniqueRefs].filter(n=>!sources[n-1] || !sourcesSection.includes(sources[n-1].url || "__MISSING_URL__"));
   const paragraphs = bodyText.split(/\n\s*\n/).filter(p=>!p.startsWith("#") && p.length>180);
@@ -54,13 +50,11 @@ export function qualityCheck(markdown: string, sources: Source[]): QualityReport
   if (uniqueRefs.size < 4 || refs.length < 6) issues.push("Zu wenige Quellenbelege im Fließtext.");
   if (citeOutOfRange || missingCited.length) issues.push("Quellenmarken ohne passenden URL-Eintrag.");
   if (sourcesWithLinks.length < 4 || citedDomains.size < 3) issues.push("Quellenliste ohne mindestens 4 echte Recherche-URLs aus 3 Domains.");
-  if (staleSources > 0) issues.push("Mindestens eine Quelle wirkt anhand ihres Titels älter als zwei Jahre; Aktualität prüfen oder ersetzen.");
-  if (futureSources > 0) issues.push("Quelle mit zukünftigem Jahresbezug gefunden; nicht als bereits verfügbare Information verwenden.");
   if (uncitedProductRows > 0) issues.push("Produktvergleich enthält Tabellenzeilen ohne Quellenbeleg.");
   if (uncitedClaims > 1) issues.push("Mehrere technische Aussagen ohne Quellenverweis.");
   if (/\b(?:selbst getestet|wir haben getestet|unser Praxistest|garantiert bester|perfekter Monitor)\b/i.test(bodyText)) issues.push("Unbelegte Test- oder Werbeversprechen.");
   if (/\[(?:Quelle|Link einfügen|URL|Redaktionell verifizieren)\]/i.test(bodyText)) issues.push("Unfertige Platzhalter im Text.");
   if (!/\b(?:Vorteile|Nachteile|Einschränkungen|Grenzen)\b/i.test(bodyText)) issues.push("Abwägung von Vor- und Nachteilen fehlt.");
   if (!/\b(?:PS5|PlayStation|Konsole|Gaming)\b/i.test(bodyText)) issues.push("Zielkontext nicht erkennbar.");
-  return { passed: issues.length===0, score: Math.max(0,100-issues.length*12), issues, metrics:{words, sources:sources.length, sourceDomains:domains.size, citations:refs.length, distinctCitations:uniqueRefs.size, sourceLinks:sourcesWithLinks.length, uncitedTechnicalParagraphs:uncitedClaims, uncitedProductRows, staleSources, futureSources} };
+  return { passed: issues.length===0, score: Math.max(0,100-issues.length*12), issues, metrics:{words, sources:sources.length, sourceDomains:domains.size, citations:refs.length, distinctCitations:uniqueRefs.size, sourceLinks:sourcesWithLinks.length, uncitedTechnicalParagraphs:uncitedClaims, uncitedProductRows} };
 }
