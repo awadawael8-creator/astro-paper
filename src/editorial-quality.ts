@@ -1,4 +1,4 @@
-export type Source = { title: string; url: string; content?: string; raw_content?: string; score?: number };
+export type Source = { title?: string; url?: string; content?: string; raw_content?: string; score?: number };
 export type QualityReport = { passed: boolean; score: number; issues: string[]; metrics: Record<string, number> };
 
 const bannedHosts = /(^|\.)(youtube\.com|youtu\.be|tiktok\.com|pinterest\.[a-z.]+|facebook\.com|instagram\.com|reddit\.com)$/i;
@@ -7,7 +7,7 @@ export function cleanSources(items: Source[]): Source[] {
   const seen = new Set<string>();
   return items.filter(s => {
     try {
-      const u = new URL(s.url);
+      const u = new URL(s.url || "");
       if (u.protocol !== "https:" || !u.hostname.includes(".") || bannedHosts.test(u.hostname)) return false;
       const canonical = u.origin + u.pathname.replace(/\/$/, "");
       if (seen.has(canonical) || (s.content || s.raw_content || "").trim().length < 180) return false;
@@ -26,7 +26,7 @@ export function qualityCheck(markdown: string, sources: Source[]): QualityReport
   const sourcesSection = text.match(/^##\s+Quellen\s*$([\s\S]*?)(?=^##\s+|$)/mi)?.[1] || "";
   const domains = new Set(sources.map(s => { try {return new URL(s.url).hostname.replace(/^www\./,"");} catch {return "";}}));
   const citedDomains = new Set<string>();
-  const sourcesWithLinks = sources.filter(s => sourcesSection.includes(s.url));
+  const sourcesWithLinks = sources.filter(s => sourcesSection.includes(s.url || "__MISSING_URL__"));
   sourcesWithLinks.forEach(s=> {try {citedDomains.add(new URL(s.url).hostname.replace(/^www\./,""));} catch {}});
   const citeOutOfRange = refs.some(n=>n<1 || n>sources.length);
   const missingCited = [...uniqueRefs].filter(n=>!sourcesSection.includes(sources[n-1]?.url || "INVALID"));
