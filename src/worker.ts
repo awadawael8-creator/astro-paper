@@ -80,11 +80,35 @@ export default {
       } catch (error) {
         return json({ error: "Die KI-Erstellung ist fehlgeschlagen.", details: String(error).slice(0, 300) }, 502);
       }
-      const draft = typeof result === "string" ? result : result.response;
+      let draft = typeof result === "string" ? result : result.response;
       if (!draft || !draft.trim()) return json({ error: "Die KI hat keinen Artikeltext geliefert. Es wurde nichts gespeichert." }, 502);
-      const report = qualityCheck(draft, research);
+      let report = qualityCheck(draft, research);
       if (!report.passed) {
-        return json({ error: "Qualitätskontrolle nicht bestanden. Kein Entwurf gespeichert.", details: report.issues.join(" | "), quality: report }, 422);
+        // One repair pass: keep the original research and explicitly address every failed check.
+        try {
+          const repair = await env.AI.run(MODEL, {
+            max_tokens: 6000,
+            temperature: 0.1,
+            messages: [
+              { role: "system", content: "Du bist ein sorgfältiger deutschsprachiger Fachredakteur. Überarbeite den gelieferten Artikel vollständig. Erfinde keine Fakten, Modelle, technischen Daten, Preise oder Quellen. Verwende ausschließlich das angegebene Quellenmaterial. Bewahre korrekte Aussagen und Quellenmarken. Erfülle jeden genannten Qualitätsmangel. Schreibe einen vollständigen, gut strukturierten Artikel mit mindestens 850 Wörtern und höchstens 1.700 Wörtern. Nutze eine H1 und mindestens fünf H2-Abschnitte, darunter exakt '## Redaktioneller Prüfbedarf' und '## Quellen'. Ergänze konkrete Erklärungen statt Wiederholungen. Jede technische Aussage und jede Produktzeile in Tabellen braucht eine passende Quellenmarke [n]. Gib ausdrücklich Vorteile und Nachteile/Einschränkungen an. Wenn Quellen etwas nicht belegen, sage das offen und gib keine Empfehlung dazu. Gib ausschließlich den überarbeiteten Markdown-Artikel zurück." },
+              { role: "user", content: "Thema: " + topic + "\nZielgruppe: " + audience + "\n\nDiese Qualitätsprüfungen sind fehlgeschlagen und müssen behoben werden: " + report.issues.join(" | ") + "\n\nQuellenmaterial:\n" + sourcePack + "\n\nZu überarbeitender Entwurf:\n" + draft + "\n\nWichtig: Alle URLs müssen exakt aus dem Quellenmaterial stammen. Keine Veröffentlichung behaupten." }
+            ]
+          });
+          const repaired = typeof repair === "string" ? repair : repair.response;
+          if (repaired && repaired.trim()) {
+            const repairedReport = qualityCheck(repaired, research);
+            if (repairedReport.passed) {
+              draft = repaired;
+              report = repairedReport;
+            } else {
+              return json({ error: "Qualitätskontrolle auch nach automatischer Überarbeitung nicht bestanden. Kein Entwurf gespeichert.", details: repairedReport.issues.join(" | "), quality: repairedReport }, 422);
+            }
+          } else {
+            return json({ error: "Automatische Überarbeitung lieferte keinen Artikel. Kein Entwurf gespeichert.", details: report.issues.join(" | ") }, 422);
+          }
+        } catch (error) {
+          return json({ error: "Automatische Überarbeitung fehlgeschlagen. Kein Entwurf gespeichert.", details: String(error).slice(0, 300) }, 502);
+        }
       }
 
       const titleMatch = draft.match(/^#\s+(.+)$/m);
