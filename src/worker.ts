@@ -24,7 +24,7 @@ function completeEditorialStructure(markdown: string, sources: Array<{title?: st
   if (sourceHeading) {
     const missingSources = sources.slice(0, 6).filter(source => source.url && !sourceSection.includes(source.url));
     if (missingSources.length) {
-      sourceSection += "\n\n" + missingSources.map((source, index) => {
+      sourceSection += "\n\n" + missingSources.map(source => {
         const originalIndex = sources.indexOf(source) + 1;
         return "[" + originalIndex + "] " + (source.title || "Recherchequelle") + " — " + source.url;
       }).join("\n");
@@ -155,7 +155,8 @@ export default {
       }
       let draft = extractModelText(result);
       if (!draft || !draft.trim()) return json({ error: "Das KI-Modell hat kein lesbares Textfeld zurückgegeben. Es wurde nichts gespeichert.", details: "Antwortformat des Modells konnte nicht als Artikeltext erkannt werden." }, 502);
-      draft = completeEditorialStructure(draft, research);\n      let report = qualityCheck(draft, research);
+      draft = completeEditorialStructure(draft, research);
+      let report = qualityCheck(draft, research);
       if (!report.passed) {
         // One repair pass: keep the original research and explicitly address every failed check.
         try {
