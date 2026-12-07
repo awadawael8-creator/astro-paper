@@ -21,6 +21,17 @@ function completeEditorialStructure(markdown: string, sources: Array<{title?: st
   const body = sourceHeading ? article.slice(0, sourceHeading.index).trim() : article;
   let sourceSection = sourceHeading ? article.slice(sourceHeading.index) : "";
   const additions: string[] = [];
+  if (sourceHeading) {
+    const missingSources = sources.slice(0, 6).filter(source => source.url && !sourceSection.includes(source.url));
+    if (missingSources.length) {
+      sourceSection += "\\n\\n" + missingSources.map((source, index) => {
+        const originalIndex = sources.indexOf(source) + 1;
+        return "[" + originalIndex + "] " + (source.title || "Recherchequelle") + " — " + source.url;
+      }).join("\\n");
+    }
+  } else {
+    sourceSection = "## Quellen\\n\\n" + sources.slice(0, 6).map((source, index) => "[" + (index + 1) + "] " + (source.title || "Recherchequelle") + " — " + (source.url || "")).join("\\n");
+  }
 
   if (!/^##\s+Kauf-Checkliste\s*$/im.test(body)) {
     additions.push("## Kauf-Checkliste\n\n- Prüfe die genaue Modellnummer und gleiche die technischen Angaben mit der Herstellerseite ab.\n- Kontrolliere, welche Bildmodi die PS5 und der Monitor gemeinsam unterstützen.\n- Unterscheide native Bildwiederholrate, tatsächlich nutzbare Konsolenmodi und beworbene Maximalwerte.\n- Prüfe Anschlüsse, Audioausgabe, Ergonomie, Garantie und Rückgabebedingungen.\n- Vergleiche den aktuellen Preis erst unmittelbar vor dem Kauf und notiere das Prüfdatum.\n- Lies unabhängige Tests zum konkreten Modell; übertrage Ergebnisse nicht ungeprüft auf ähnliche Varianten.");
