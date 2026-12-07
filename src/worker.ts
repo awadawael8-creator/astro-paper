@@ -15,6 +15,36 @@ function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
 }
 
+function extractModelText(result: unknown): string {
+  if (typeof result === "string") return result;
+  if (!result || typeof result !== "object") return "";
+  const value = result as {
+    response?: unknown;
+    output_text?: unknown;
+    content?: unknown;
+    choices?: Array<{ message?: { content?: unknown }; text?: unknown }>;
+    output?: Array<{ type?: string; text?: unknown; content?: Array<{ type?: string; text?: unknown }> }>;
+  };
+  if (typeof value.response === "string") return value.response;
+  if (typeof value.output_text === "string") return value.output_text;
+  if (typeof value.content === "string") return value.content;
+  if (Array.isArray(value.choices)) {
+    const choice = value.choices[0];
+    const message = choice?.message?.content;
+    if (typeof message === "string") return message;
+    if (Array.isArray(message)) return message.map(part => typeof part === "object" && part && "text" in part ? String((part as {text: unknown}).text || "") : "").join("");
+    if (typeof choice?.text === "string") return choice.text;
+  }
+  if (Array.isArray(value.output)) {
+    return value.output.flatMap(item => {
+      if (typeof item.text === "string") return [item.text];
+      if (Array.isArray(item.content)) return item.content.map(part => typeof part.text === "string" ? part.text : "");
+      return [];
+    }).join("\\n");
+  }
+  return "";
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -67,7 +97,7 @@ export default {
         return "[" + (index + 1) + "] " + (item.title || "Quelle") + "\nURL: " + item.url + "\nInhalt: " + extracted;
       }).join("\n\n");
 
-      let result: { response?: string } | string;
+      let result: unknown;
       try {
         result = await env.AI.run(MODEL, {
           max_tokens: 6000,
@@ -80,8 +110,8 @@ export default {
       } catch (error) {
         return json({ error: "Die KI-Erstellung ist fehlgeschlagen.", details: String(error).slice(0, 300) }, 502);
       }
-      let draft = typeof result === "string" ? result : result.response;
-      if (!draft || !draft.trim()) return json({ error: "Die KI hat keinen Artikeltext geliefert. Es wurde nichts gespeichert." }, 502);
+      let draft = extractModelText(result);
+      if (!draft || !draft.trim()) return json({ error: "Das KI-Modell hat kein lesbares Textfeld zurückgegeben. Es wurde nichts gespeichert.", details: "Antwortformat des Modells konnte nicht als Artikeltext erkannt werden." }, 502);
       let report = qualityCheck(draft, research);
       if (!report.passed) {
         // One repair pass: keep the original research and explicitly address every failed check.
@@ -94,7 +124,7 @@ export default {
               { role: "user", content: "Thema: " + topic + "\nZielgruppe: " + audience + "\n\nFehlgeschlagene Prüfungen: " + report.issues.join(" | ") + "\n\nQuellenmaterial:\n" + sourcePack + "\n\nVorheriger Entwurf als Fakten- und Strukturgrundlage, aber bitte vollständig erweitern und neu ausformulieren:\n" + draft + "\n\nWichtig: Mindestens 800 Wörter vor '## Quellen'. Der Abschnitt '## Redaktioneller Prüfbedarf' muss vorhanden sein. Alle URLs exakt aus dem Quellenmaterial übernehmen. Keine Veröffentlichung behaupten." }
             ]
           });
-          const repaired = typeof repair === "string" ? repair : repair.response;
+          const repaired = extractModelText(repair);
           if (repaired && repaired.trim()) {
             const repairedReport = qualityCheck(repaired, research);
             if (repairedReport.passed) {
