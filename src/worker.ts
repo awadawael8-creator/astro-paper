@@ -80,7 +80,8 @@ export default {
         return json({ error: "Die KI-Erstellung ist fehlgeschlagen.", details: String(error).slice(0, 300) }, 502);
       }
       const draft = typeof result === "string" ? result : result.response;
-      const report = qualityCheck(draft || "", research);
+      if (!draft || !draft.trim()) return json({ error: "Die KI hat keinen Artikeltext geliefert. Es wurde nichts gespeichert." }, 502);
+      const report = qualityCheck(draft, research);
       if (!report.passed) {
         return json({ error: "Qualitätskontrolle nicht bestanden. Kein Entwurf gespeichert.", details: report.issues.join(" | "), quality: report }, 422);
       }
@@ -122,7 +123,7 @@ export default {
         },
         body: JSON.stringify({
           message: "Add AI draft: " + title,
-          content: btoa(unescape(encodeURIComponent(frontmatter))),
+          content: btoa(Array.from(new TextEncoder().encode(frontmatter), byte => String.fromCharCode(byte)).join("")),
           branch: "main"
         })
       });
