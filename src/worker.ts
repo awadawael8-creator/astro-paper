@@ -53,7 +53,7 @@ function completeEditorialStructure(markdown: string, sources: Array<{title?: st
 
   if (additions.length) {
     const inserted = additions.join("\n\n");
-    article = sourceHeading ? body + "\n\n" + inserted + "\n\n" + sourceSection : article + "\n\n" + inserted;
+    article = sourceHeading ? body + "\n\n" + inserted + "\n\n" + sourceSection : article + "\n\n" + inserted + "\n\n" + sourceSection;
   }
   return article;
 }
