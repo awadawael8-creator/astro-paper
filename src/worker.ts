@@ -170,9 +170,12 @@ export default {
           });
           const repaired = extractModelText(repair);
           if (repaired && repaired.trim()) {
-            const repairedReport = qualityCheck(repaired, research);
+            // Apply the same deterministic structure and source-table safeguards
+            // to the repaired article before the final quality check.
+            const completedRepair = completeEditorialStructure(repaired, research);
+            const repairedReport = qualityCheck(completedRepair, research);
             if (repairedReport.passed) {
-              draft = repaired;
+              draft = completedRepair;
               report = repairedReport;
             } else {
               return json({ error: "Qualitätskontrolle auch nach automatischer Überarbeitung nicht bestanden. Kein Entwurf gespeichert.", details: repairedReport.issues.join(" | "), quality: repairedReport }, 422);
