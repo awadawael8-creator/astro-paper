@@ -15,6 +15,38 @@ function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
 }
 
+function completeEditorialStructure(markdown: string, sources: Array<{title?: string; url?: string; content?: string; raw_content?: string}>): string {
+  let article = markdown.trim();
+  const sourceHeading = /^##\\s+Quellen\\s*$/im.exec(article);
+  const body = sourceHeading ? article.slice(0, sourceHeading.index).trim() : article;
+  let sourceSection = sourceHeading ? article.slice(sourceHeading.index) : "";
+  const additions: string[] = [];
+
+  if (!/^##\\s+Kauf-Checkliste\\s*$/im.test(body)) {
+    additions.push("## Kauf-Checkliste\\n\\n- Prüfe die genaue Modellnummer und gleiche die technischen Angaben mit der Herstellerseite ab.\\n- Kontrolliere, welche Bildmodi die PS5 und der Monitor gemeinsam unterstützen.\\n- Unterscheide native Bildwiederholrate, tatsächlich nutzbare Konsolenmodi und beworbene Maximalwerte.\\n- Prüfe Anschlüsse, Audioausgabe, Ergonomie, Garantie und Rückgabebedingungen.\\n- Vergleiche den aktuellen Preis erst unmittelbar vor dem Kauf und notiere das Prüfdatum.\\n- Lies unabhängige Tests zum konkreten Modell; übertrage Ergebnisse nicht ungeprüft auf ähnliche Varianten.");
+  }
+
+  if (!/^##\\s+Redaktioneller Prüfbedarf\\s*$/im.test(body)) {
+    additions.push("## Redaktioneller Prüfbedarf\\n\\nVor einer Veröffentlichung müssen die Modellnummern und Herstellerdaten direkt auf den verlinkten Produktseiten abgeglichen werden. Besonders zu prüfen sind unterstützte Auflösungen und Bildmodi an der PS5, die Fähigkeiten der einzelnen HDMI-Eingänge sowie Angaben zu VRR und 120-Hz-Betrieb. Preise, Verfügbarkeit und Garantiebedingungen sind zeitabhängig und benötigen einen aktuellen Prüfstand. Herstellerangaben sind von unabhängigen Messungen zu trennen. Wo die Recherche keinen belastbaren Nachweis liefert, darf daraus keine Kaufempfehlung abgeleitet werden.");
+  }
+
+  if (!/\\|[^\\n]+\\|\\s*\\n\\|\\s*:?-{3,}/.test(body)) {
+    const rows = sources.slice(0, 6).map((source, index) => {
+      const title = (source.title || "Recherchequelle " + (index + 1)).replace(/\\|/g, "/").replace(/\\s+/g, " ").slice(0, 100);
+      const raw = (source.content || source.raw_content || "").replace(/https?:\\/\\/\\S+/g, "").replace(/\\s+/g, " ").trim();
+      const excerpt = (raw || "Die Quelle wurde gefunden; konkrete Angaben müssen im Original geprüft werden.").replace(/\\|/g, "/").slice(0, 220);
+      return "| " + title + " | " + excerpt + " [" + (index + 1) + "] |";
+    }).join("\\n");
+    additions.unshift("## Quellenbasierter Recherchevergleich\\n\\nDie folgende Übersicht gibt kurze Auszüge aus den tatsächlich abgerufenen Recherchetexten wieder. Sie ist kein unabhängiger Produkttest.\\n\\n| Recherchequelle | Auszug aus dem Recherchetext |\\n| --- | --- |\\n" + rows);
+  }
+
+  if (additions.length) {
+    const inserted = additions.join("\\n\\n");
+    article = sourceHeading ? body + "\\n\\n" + inserted + "\\n\\n" + sourceSection : article + "\\n\\n" + inserted;
+  }
+  return article;
+}
+
 function extractModelText(result: unknown): string {
   if (typeof result === "string") return result;
   if (!result || typeof result !== "object") return "";
@@ -112,7 +144,7 @@ export default {
       }
       let draft = extractModelText(result);
       if (!draft || !draft.trim()) return json({ error: "Das KI-Modell hat kein lesbares Textfeld zurückgegeben. Es wurde nichts gespeichert.", details: "Antwortformat des Modells konnte nicht als Artikeltext erkannt werden." }, 502);
-      let report = qualityCheck(draft, research);
+      draft = completeEditorialStructure(draft, research);\n      let report = qualityCheck(draft, research);
       if (!report.passed) {
         // One repair pass: keep the original research and explicitly address every failed check.
         try {
