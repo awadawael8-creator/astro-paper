@@ -24,13 +24,13 @@ function completeEditorialStructure(markdown: string, sources: Array<{title?: st
   if (sourceHeading) {
     const missingSources = sources.slice(0, 6).filter(source => source.url && !sourceSection.includes(source.url));
     if (missingSources.length) {
-      sourceSection += "\\n\\n" + missingSources.map((source, index) => {
+      sourceSection += "\n\n" + missingSources.map((source, index) => {
         const originalIndex = sources.indexOf(source) + 1;
         return "[" + originalIndex + "] " + (source.title || "Recherchequelle") + " — " + source.url;
-      }).join("\\n");
+      }).join("\n");
     }
   } else {
-    sourceSection = "## Quellen\\n\\n" + sources.slice(0, 6).map((source, index) => "[" + (index + 1) + "] " + (source.title || "Recherchequelle") + " — " + (source.url || "")).join("\\n");
+    sourceSection = "## Quellen\n\n" + sources.slice(0, 6).map((source, index) => "[" + (index + 1) + "] " + (source.title || "Recherchequelle") + " — " + (source.url || "")).join("\n");
   }
 
   if (!/^##\s+Kauf-Checkliste\s*$/im.test(body)) {
