@@ -18,7 +18,7 @@ const { title, description, ...props } = data;
     href={getPostUrl(id, filePath, Astro.currentLocale)}
     class:list={[
       "text-accent inline-block text-lg font-medium",
-      "decoration-dashed underline-offset-4 hover:underline",
+      "underline decoration-dashed decoration-accent/50 underline-offset-4 hover:decoration-accent",
       "focus-visible:no-underline focus-visible:underline-offset-0",
     ]}
   >
