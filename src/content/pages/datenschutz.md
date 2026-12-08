@@ -18,23 +18,27 @@ E-Mail: [awadawael8@gmail.com](mailto:awadawael8@gmail.com)
 
 ## 2. Allgemeine Hinweise
 
-Wir verarbeiten personenbezogene Daten nur, soweit dies für die Bereitstellung dieser Website, ihre Sicherheit oder die Beantwortung einer Kontaktaufnahme erforderlich ist. Die Verarbeitung erfolgt nach Maßgabe der Datenschutz-Grundverordnung (DSGVO) und der sonstigen anwendbaren Datenschutzvorschriften.
+Wir verarbeiten personenbezogene Daten nur, soweit dies für die Bereitstellung und Sicherheit dieser Website, die Bearbeitung von Kontaktanfragen oder den Betrieb der ausdrücklich beschriebenen redaktionellen Funktionen erforderlich ist. Die Verarbeitung erfolgt nach Maßgabe der Datenschutz-Grundverordnung (DSGVO) und der sonstigen anwendbaren Datenschutzvorschriften.
 
 ## 3. Hosting und technische Bereitstellung durch Cloudflare
 
-Diese Website wird über Cloudflare Workers bereitgestellt. Beim Aufruf einer Seite werden technisch erforderliche Verbindungsdaten verarbeitet. Dazu können insbesondere IP-Adresse, Datum und Uhrzeit der Anfrage, aufgerufene URL, Referrer-URL, Browser- und Geräteinformationen sowie übertragene Datenmengen und Statuscodes gehören.
+Diese Website wird über Cloudflare Workers bereitgestellt. Beim Aufruf der Website verarbeitet Cloudflare technisch erforderliche Verbindungs- und Nutzungsdaten. Dazu können insbesondere IP-Adresse, Datum und Uhrzeit der Anfrage, aufgerufene URL, Referrer-URL, Browser- und Geräteinformationen, Netzwerk- und Standortinformationen (z. B. Land oder Region), übertragene Datenmengen sowie Status- und Sicherheitsinformationen gehören.
 
-Die Verarbeitung dient der Auslieferung der Website sowie der Stabilität, Sicherheit und Abwehr missbräuchlicher Zugriffe. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse liegt im sicheren und zuverlässigen Betrieb der Website.
+Die Verarbeitung ist erforderlich, um die Website auszuliefern, die Stabilität und Sicherheit des Angebots zu gewährleisten und missbräuchliche Zugriffe abzuwehren. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse liegt im sicheren und zuverlässigen Betrieb der Website.
 
-Empfänger der Daten ist Cloudflare als Anbieter der technischen Infrastruktur. Je nach Verarbeitung und Infrastruktur können Daten auch außerhalb der Europäischen Union verarbeitet werden. Informationen zu den Datenschutzpraktiken und den vertraglichen Garantien von Cloudflare findest du in den Datenschutzinformationen und Vertragsunterlagen von Cloudflare.
+Für den Worker ist die Speicherung der automatischen Invocation Logs in der bereitgestellten Konfiguration deaktiviert. Das bedeutet nicht, dass Cloudflare im Rahmen der technischen Übermittlung keine Verbindungsdaten verarbeitet. Die Observability-Funktion bleibt aktiviert; andere technische Fehler- oder ausdrücklich erzeugte Anwendungsprotokolle können daher weiterhin verarbeitet bzw. gespeichert werden. Wir verwenden im derzeit geprüften Website-Frontend kein eigenes Analyse- oder Werbe-Tracking.
 
-Technische Verbindungsdaten werden nur so lange verarbeitet, wie dies für die genannten Zwecke erforderlich ist und gesetzliche oder sicherheitsbezogene Aufbewahrungspflichten bestehen.
+Empfänger der Daten ist Cloudflare als Anbieter der technischen Infrastruktur. Je nach Verarbeitung und Infrastruktur können Daten auch außerhalb der Europäischen Union bzw. des Europäischen Wirtschaftsraums verarbeitet werden. Weitere Informationen zur Datenverarbeitung, zu möglichen Drittlandübermittlungen und zu den von Cloudflare eingesetzten Garantien findest du in den [Datenschutzinformationen von Cloudflare](https://www.cloudflare.com/privacypolicy/) und den jeweils geltenden Vertragsunterlagen.
+
+Die Speicherdauer hängt von der jeweiligen Datenart und dem Verarbeitungszweck ab. Wir haben keinen Zugriff auf sämtliche internen Verarbeitungs- und Löschfristen von Cloudflare. Cloudflare beschreibt die Aufbewahrung seiner Workers-Logs in seiner [Dokumentation zu Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/).
 
 ## 4. Cookies und lokaler Speicher
 
-Diese Website verwendet nach aktuellem Stand keine Werbe- oder Analyse-Cookies und kein Webanalyse-Tracking.
+Diese Website verwendet nach aktuellem Stand keine eigenen Werbe- oder Analyse-Cookies und kein eigenes Webanalyse-Tracking.
 
-Für die Darstellungseinstellung (Hell-/Dunkelmodus) kann dein Browser die gewählte Einstellung im lokalen Speicher (localStorage) ablegen. Dieser Eintrag bleibt auf deinem Gerät und wird verwendet, um deine Anzeigepräferenz bei späteren Besuchen wiederherzustellen. Er dient nicht der Werbung oder der Erstellung von Nutzungsprofilen.
+Für die Darstellungseinstellung (Hell-/Dunkelmodus) kann dein Browser die gewählte Einstellung im lokalen Speicher (localStorage) ablegen. Dieser Eintrag bleibt in deinem Browser und wird verwendet, um deine Anzeigepräferenz bei späteren Besuchen wiederherzustellen. Er dient nicht der Werbung oder der Erstellung von Nutzungsprofilen.
+
+Unabhängig davon kann Cloudflare technisch notwendige Sicherheitsfunktionen einsetzen. Ob und welche Cookies im Einzelfall durch die Infrastruktur gesetzt werden, richtet sich nach den tatsächlich aktivierten Cloudflare-Funktionen und muss bei Änderungen der Konfiguration erneut geprüft werden.
 
 ## 5. Kontaktaufnahme per E-Mail
 
@@ -44,15 +48,25 @@ Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, sofern deine Anfrage auf den Abs
 
 Die Daten werden gelöscht, sobald die Anfrage abschließend bearbeitet ist und keine gesetzlichen Aufbewahrungspflichten oder berechtigten Gründe für eine weitere Speicherung bestehen.
 
-## 6. Externe Links
+## 6. Interner Redaktionsbereich und KI-gestützte Recherche
 
-Unsere Website enthält gegebenenfalls Links zu externen Websites. Beim bloßen Anzeigen unserer Seiten werden diese externen Angebote nicht automatisch eingebunden. Erst wenn du einen externen Link anklickst, wird eine Verbindung zur jeweiligen Website hergestellt. Für deren Datenverarbeitung ist der jeweilige Anbieter verantwortlich.
+Die Website enthält einen Redaktionsbereich zur Erstellung unveröffentlichter Artikelentwürfe. Die Funktion ist durch einen Admin-Schlüssel geschützt und nicht als öffentliches Nutzerformular zur Verfügung gestellt.
 
-## 7. Affiliate-Links und Werbung
+Wenn die Funktion verwendet wird, werden das eingegebene Thema und die angegebene Zielgruppe an den Recherche-Dienst Tavily übermittelt, um Quellen zu suchen. Ausgewählte Recherchetexte und die Eingaben werden anschließend an Cloudflare Workers AI übermittelt, um einen Artikelentwurf zu erstellen. Ein erfolgreich geprüfter Entwurf wird über die GitHub-API im privaten bzw. verbundenen Repository als unveröffentlichter Entwurf gespeichert. Dabei können Thema, Zielgruppe, Rechercheauszüge und der erzeugte Artikeltext verarbeitet werden.
+
+Empfänger im Rahmen dieser Funktion sind Tavily, Cloudflare und GitHub. Die Funktion wird redaktionell betrieben; sie dient nicht der automatisierten Bewertung von Besuchern oder der Erstellung von Nutzerprofilen. Bitte gib in Themen- oder Zielgruppenfeldern keine sensiblen personenbezogenen Daten ein.
+
+Die Verarbeitung erfolgt zur Organisation und Durchführung der redaktionellen Arbeit auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Soweit im Einzelfall eine andere Rechtsgrundlage erforderlich ist, wird diese gesondert geprüft. Für die Verarbeitung durch die jeweiligen Anbieter gelten ergänzend deren Datenschutzinformationen: [Tavily](https://tavily.com/privacy), [Cloudflare](https://www.cloudflare.com/privacypolicy/) und [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement).
+
+## 7. Externe Links
+
+Unsere Website enthält gegebenenfalls Links zu externen Websites. Beim bloßen Anzeigen unserer Seiten werden diese externen Angebote nach der derzeitigen Implementierung nicht automatisch eingebunden. Erst wenn du einen externen Link anklickst, wird eine Verbindung zur jeweiligen Website hergestellt. Für deren Datenverarbeitung ist der jeweilige Anbieter verantwortlich.
+
+## 8. Affiliate-Links und Werbung
 
 Zum Zeitpunkt der Erstellung dieser Datenschutzerklärung bestehen keine aktiven Affiliate-Partnerschaften und es werden keine Affiliate-Tracking-Links eingesetzt. Sollte sich dies ändern, werden die Datenschutzhinweise vor dem Einsatz entsprechender Dienste aktualisiert. Soweit einwilligungspflichtige Technologien eingesetzt werden, werden diese erst nach der erforderlichen Einwilligung aktiviert.
 
-## 8. Deine Rechte
+## 9. Deine Rechte
 
 Du hast im Rahmen der gesetzlichen Voraussetzungen das Recht auf:
 
@@ -69,7 +83,7 @@ Außerdem hast du das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu bes
 
 Zur Ausübung deiner Rechte genügt eine Nachricht an [awadawael8@gmail.com](mailto:awadawael8@gmail.com).
 
-## 9. Aktualität
+## 10. Aktualität
 
 Diese Datenschutzerklärung wird angepasst, wenn sich die Website, die eingesetzten Dienste oder die rechtlichen Anforderungen ändern.
 
@@ -77,4 +91,4 @@ Stand: Dezember 2026
 
 ---
 
-**Wichtiger Hinweis:** Diese Erklärung bildet die aktuell im Repository erkennbare Website-Funktionalität ab. Vor Veröffentlichung müssen die tatsächlichen Cloudflare-Vertrags- und Log-Einstellungen sowie mögliche weitere Dienste (z. B. Analytics, Newsletter, Formulare oder Affiliate-Netzwerke) geprüft werden. Dies ist keine Rechtsberatung.
+**Wichtiger Hinweis:** Diese Erklärung beschreibt die im Repository erkennbare Website-Funktionalität und die derzeit bekannte Worker-Konfiguration. Vor dem geschäftlichen Start müssen insbesondere die tatsächlichen Cloudflare-, Tavily- und GitHub-Vertragsbedingungen, Auftragsverarbeitungsverträge, Drittlandübermittlungen, Cookie-/Sicherheitsfunktionen sowie die tatsächlichen Aufbewahrungsfristen geprüft werden. Dies ist keine Rechtsberatung.
