@@ -3,7 +3,6 @@ title: "Impressum"
 description: "Anbieterkennzeichnung von Tech & Gadget Guide."
 ---
 
-# Impressum
 
 ## Angaben gemäß § 5 DDG
 
@@ -31,7 +30,3 @@ Wael Awada, Anschrift wie oben.
 ## Verbraucherstreitbeilegung
 
 Wir sind nicht verpflichtet und nicht bereit, an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen, sofern keine gesetzliche Verpflichtung im Einzelfall besteht.
-
----
-
-**Hinweis:** Dieses Impressum ist ein Entwurf auf Grundlage der bisher mitgeteilten Angaben. Vor Veröffentlichung müssen insbesondere die zutreffende Unternehmens-/Rechtsform, eine gegebenenfalls bereits zugeteilte Wirtschafts-Identifikationsnummer (W-IdNr.) und mögliche weitere Pflichtangaben geprüft und ergänzt werden.
