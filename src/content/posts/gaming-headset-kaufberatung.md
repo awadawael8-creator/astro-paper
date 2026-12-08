@@ -19,7 +19,7 @@ Besonders wichtig ist die genaue Modellvariante: Ähnlich benannte Headsets kön
 
 Prüfe, ob das Headset ausdrücklich mit PC, PlayStation, Xbox, Switch oder Smartphone kompatibel ist. Achte dabei nicht nur auf das Logo auf der Verpackung, sondern auf die genaue Verbindung und die unterstützten Funktionen.
 
-Bei der PS5 ist ein wichtiger Unterschied zu beachten: Normale Bluetooth-Audio-Headsets lassen sich nicht direkt als Bluetooth-Audio-Gerät mit der Konsole koppeln. Sony nennt als Alternativen unter anderem kompatible PULSE-Headsets über den PlayStation-Link-USB-Adapter sowie kabelgebundene Kopfhörer am 3,5-mm-Anschluss des DualSense-Controllers. Ein USB-Headset oder Funkheadset mit eigenem USB-Adapter kann ebenfalls funktionieren, sofern das konkrete Modell PS5-kompatibel ist. Prüfe die Angaben des Herstellers und die offizielle [PlayStation-Zubehörhilfe](https://www.playstation.com/de-de/support/hardware/ps-accessories/).
+Bei der PS5 ist ein wichtiger Unterschied zu beachten: Normale Bluetooth-Audio-Headsets lassen sich nicht direkt als Bluetooth-Audio-Gerät mit der Konsole koppeln. Möglich sind je nach Modell kabelgebundene Kopfhörer am 3,5-mm-Anschluss des DualSense-Controllers sowie kompatible USB- oder Funk-Headsets mit passendem USB-Empfänger. Die Funktechnik ist modellabhängig: Ältere PULSE-Modelle verwenden ihren mitgelieferten Wireless-Adapter, neuere PlayStation-Link-Modelle den passenden PS-Link-Adapter. Prüfe deshalb die genaue Modellvariante und die offizielle [PlayStation-Zubehörhilfe](https://www.playstation.com/de-de/support/hardware/ps-accessories/).
 
 Bei Xbox gibt es ebenfalls Unterschiede: Das offizielle Xbox Wireless Headset verbindet sich direkt über Xbox Wireless mit der Konsole und kann Bluetooth beispielsweise für PC oder Mobilgerät nutzen. Das ist eine produktspezifische Lösung und bedeutet nicht, dass jedes Bluetooth-Headset direkt mit einer Xbox-Konsole funktioniert. Microsoft führt die unterstützten Geräte und Verbindungsmöglichkeiten in den [technischen Daten des Xbox Wireless Headsets](https://www.microsoft.com/de-de/d/Xbox-Wireless-Headset/9203q8w23lhn) auf.
 
@@ -107,7 +107,8 @@ Verlasse dich nicht allein auf Produktnamen oder Verpackungslogos. Vergleiche da
 
 ## Quellen und weiterführende Informationen
 
-- [PlayStation-Support: PlayStation-Zubehör](https://www.playstation.com/de-de/support/hardware/ps-accessories/) – offizielle Informationen zum Verbinden von PULSE-Headsets und unterstützten Geräten.
+- [Sony Support: Bluetooth-Kopfhörer mit PS5 verbinden](https://www.sony.de/electronics/support/wireless-headphones-bluetooth-headphones/wf-1000xm6/articles/00302454) – erklärt, warum gewöhnliche Bluetooth-Audio-Kopfhörer nicht direkt mit der PS5 gekoppelt werden können und welche Alternativen es gibt.
+- [PlayStation-Support: PlayStation-Zubehör](https://www.playstation.com/de-de/support/hardware/ps-accessories/) – offizielle Informationen zu PlayStation-Link-Headsets und USB-Adaptern.
 - [Microsoft: Xbox Wireless Headset – technische Daten](https://www.microsoft.com/de-de/d/Xbox-Wireless-Headset/9203q8w23lhn) – herstellerspezifische Angaben zu Xbox Wireless, Bluetooth und unterstützten Geräten.
 - [RTINGS: So werden Kopfhörer getestet](https://www.rtings.com/headphones/learn/how-we-test) – Testmethodik zu Klang, Mikrofon, Komfort und Verbindungen.
 
