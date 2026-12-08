@@ -10,7 +10,10 @@
     ]
   },
   "observability": {
-    "enabled": true
+    "enabled": true,
+    "logs": {
+      "invocation_logs": false
+    }
   },
   "main": "src/worker.ts",
   "ai": {
