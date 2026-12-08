@@ -24,7 +24,7 @@ function completeEditorialStructure(markdown: string, sources: Array<{title?: st
   // Remove model-generated comparison tables; their product claims may not be adequately sourced.
   body = body.replace(/(?:^|\n)(?:\|[^\n]*\|\s*(?:\n|$))+/g, "\n").trim();
   if (sourceHeading) {
-    const missingSources = sources.slice(0, 6).filter(source => source.url && !sourceSection.includes(source.url));
+    const missingSources = sources.slice(0, 4).filter(source => source.url && !sourceSection.includes(source.url));
     if (missingSources.length) {
       sourceSection += "\n\n" + missingSources.map(source => {
         const originalIndex = sources.indexOf(source) + 1;
@@ -32,7 +32,7 @@ function completeEditorialStructure(markdown: string, sources: Array<{title?: st
       }).join("\n");
     }
   } else {
-    sourceSection = "## Quellen\n\n" + sources.slice(0, 6).map((source, index) => "[" + (index + 1) + "] " + (source.title || "Recherchequelle") + " — " + (source.url || "")).join("\n");
+    sourceSection = "## Quellen\n\n" + sources.slice(0, 4).map((source, index) => "[" + (index + 1) + "] " + (source.title || "Recherchequelle") + " — " + (source.url || "")).join("\n");
   }
 
   if (!/^##\s+Kauf-Checkliste\s*$/im.test(body)) {
@@ -43,7 +43,7 @@ function completeEditorialStructure(markdown: string, sources: Array<{title?: st
     additions.push("## Redaktioneller Prüfbedarf\n\nVor einer Veröffentlichung müssen die Modellnummern und Herstellerdaten direkt auf den verlinkten Produktseiten abgeglichen werden. Besonders zu prüfen sind unterstützte Auflösungen und Bildmodi an der PS5, die Fähigkeiten der einzelnen HDMI-Eingänge sowie Angaben zu VRR und 120-Hz-Betrieb. Preise, Verfügbarkeit und Garantiebedingungen sind zeitabhängig und benötigen einen aktuellen Prüfstand. Herstellerangaben sind von unabhängigen Messungen zu trennen. Wo die Recherche keinen belastbaren Nachweis liefert, darf daraus keine Kaufempfehlung abgeleitet werden.");
   }
 
-  const rows = sources.slice(0, 6).map((source, index) => {
+  const rows = sources.slice(0, 4).map((source, index) => {
     const title = (source.title || "Recherchequelle " + (index + 1)).replace(/\|/g, "/").replace(/\s+/g, " ").slice(0, 100);
     const raw = (source.content || source.raw_content || "").replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim();
     const excerpt = (raw || "Die Quelle wurde gefunden; konkrete Angaben müssen im Original geprüft werden.").replace(/\|/g, "/").slice(0, 220);
@@ -155,8 +155,8 @@ export default {
       }
       let draft = extractModelText(result);
       if (!draft || !draft.trim()) return json({ error: "Das KI-Modell hat kein lesbares Textfeld zurückgegeben. Es wurde nichts gespeichert.", details: "Antwortformat des Modells konnte nicht als Artikeltext erkannt werden." }, 502);
-      draft = completeEditorialStructure(draft, research);
-      let report = qualityCheck(draft, research);
+      draft = completeEditorialStructure(draft, research.slice(0, 4));
+      let report = qualityCheck(draft, research.slice(0, 4));
       if (!report.passed) {
         // Do not make a second expensive model call: return the quality report and save nothing.
         return json({
