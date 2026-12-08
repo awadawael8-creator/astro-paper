@@ -107,7 +107,7 @@ Verlasse dich nicht allein auf Produktnamen oder Verpackungslogos. Vergleiche da
 
 ## Quellen und weiterführende Informationen
 
-- [Sony Support: Bluetooth-Kopfhörer mit PS5 verbinden](https://www.sony.de/electronics/support/wireless-headphones-bluetooth-headphones/wf-1000xm6/articles/00302454) – erklärt, warum gewöhnliche Bluetooth-Audio-Kopfhörer nicht direkt mit der PS5 gekoppelt werden können und welche Alternativen es gibt.
+- [PlayStation-Blog: PS5 – die ultimative FAQ](https://blog.de.playstation.com/2020/11/09/ps5-die-ultimative-faq/) – erklärt, warum gewöhnliche Bluetooth-Audio-Kopfhörer nicht direkt mit der PS5 gekoppelt werden können und welche Alternativen es gibt.
 - [PlayStation-Support: PlayStation-Zubehör](https://www.playstation.com/de-de/support/hardware/ps-accessories/) – offizielle Informationen zu PlayStation-Link-Headsets und USB-Adaptern.
 - [Microsoft: Xbox Wireless Headset – technische Daten](https://www.microsoft.com/de-de/d/Xbox-Wireless-Headset/9203q8w23lhn) – herstellerspezifische Angaben zu Xbox Wireless, Bluetooth und unterstützten Geräten.
 - [RTINGS: So werden Kopfhörer getestet](https://www.rtings.com/headphones/learn/how-we-test) – Testmethodik zu Klang, Mikrofon, Komfort und Verbindungen.
