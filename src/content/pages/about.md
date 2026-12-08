@@ -24,4 +24,4 @@ Zum aktuellen Stand bestehen keine aktiven Affiliate-Partnerschaften. Sollte sic
 
 ## Kontakt und Anbieterinformationen
 
-Die vollständigen Anbieter- und Kontaktangaben werden vor dem geschäftlichen Betrieb ergänzt. Bis dahin ist diese Website ein redaktionelles Informationsprojekt und bietet keine individuelle Kaufvermittlung an.
+Die Anbieter- und Kontaktangaben findest du im Impressum. Bei Fragen zu unseren Inhalten kannst du dich über die dort angegebene E-Mail-Adresse an uns wenden. Diese Website stellt allgemeine Informationen und Kaufhilfen bereit; sie ersetzt keine individuelle Beratung.
