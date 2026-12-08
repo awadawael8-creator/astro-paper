@@ -3,7 +3,6 @@ title: "Datenschutzerklärung"
 description: "Informationen zur Verarbeitung personenbezogener Daten beim Besuch von Tech & Gadget Guide."
 ---
 
-# Datenschutzerklärung
 
 ## 1. Verantwortlicher
 
