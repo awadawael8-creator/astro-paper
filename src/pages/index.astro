@@ -43,7 +43,7 @@ const aboutPath = getRelativeLocaleUrl(locale, "about");
       <p class="mt-5 text-xs text-foreground/60">Unabhängige Orientierung. Klare Kriterien. Transparente Hinweise.</p>
     </section>
 
-    <section id="topics" class="border-b border-border py-12">
+    <section id="topics" class="border-b border-border py-10 sm:py-12">
       <div class="mb-6">
         <p class="text-sm font-semibold uppercase tracking-widest text-accent">Finde dein Thema</p>
         <h2 class="mt-2 text-2xl font-bold sm:text-3xl">Womit beschäftigst du dich?</h2>
@@ -73,7 +73,7 @@ const aboutPath = getRelativeLocaleUrl(locale, "about");
     </section>
 
     {featuredPosts.length > 0 && (
-      <section class="border-b border-border py-12">
+      <section class="border-b border-border py-10 sm:py-12">
         <p class="text-sm font-semibold uppercase tracking-widest text-accent">Ausgewählt</p>
         <h2 class="mt-2 mb-5 text-2xl font-bold sm:text-3xl">Unsere Empfehlungen zum Weiterlesen</h2>
         <ul>{featuredPosts.map(data => <Card variant="h3" {...data} />)}</ul>
@@ -81,14 +81,14 @@ const aboutPath = getRelativeLocaleUrl(locale, "about");
     )}
 
     {recentPosts.length > 0 && (
-      <section class="py-12">
+      <section class="py-10 sm:py-12">
         <p class="text-sm font-semibold uppercase tracking-widest text-accent">Neu im Guide</p>
         <h2 class="mt-2 mb-5 text-2xl font-bold sm:text-3xl">Weitere Ratgeber</h2>
         <ul>{recentPosts.slice(0, config.posts.perIndex).map(data => <Card variant="h3" {...data} />)}</ul>
       </section>
     )}
 
-    <section class="my-8 rounded-2xl border border-border bg-accent/5 p-6 sm:p-10">
+    <section class="my-6 rounded-2xl border border-border bg-accent/5 p-6 sm:my-8 sm:p-10">
       <p class="text-sm font-semibold uppercase tracking-widest text-accent">Unser Anspruch</p>
       <h2 class="mt-2 text-2xl font-bold">Erst verstehen. Dann kaufen.</h2>
       <p class="mt-3 max-w-2xl text-foreground/70">
