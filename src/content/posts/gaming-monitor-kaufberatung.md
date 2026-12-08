@@ -51,7 +51,7 @@ Prüfe das Datenblatt des exakten Monitormodells. Relevant sind nicht nur die An
 - **USB-C:** Kann je nach Gerät Bildübertragung, Daten und Stromversorgung kombinieren. Nicht jeder USB-C-Anschluss unterstützt alle Funktionen.
 - **Audioausgang und USB-Hub:** Praktisch, aber nur dann kaufentscheidend, wenn du diese Anschlüsse tatsächlich benötigst.
 
-Die PS5 unterstützt laut Sony HDMI 2.1 und eine 4K-Ausgabe mit bis zu 120 Hz. Das bedeutet jedoch nicht, dass jeder Monitor mit HDMI-Anschluss diese Kombination darstellen kann. Bildschirm, konkreter Eingang, Kabel und Spiel müssen ebenfalls passen ([Sony: PS5 und 4K mit 120 Hz](https://www.playstation.com/en-us/support/hardware/ps5-4k-resolution-guide/)).
+Die PS5 unterstützt 4K-Ausgabe mit bis zu 120 Hz, sofern Bildschirm, konkreter HDMI-Eingang, Kabel und Spiel den gewünschten Modus unterstützen. Prüfe deshalb immer die Kombination aus Auflösung und Bildrate im Datenblatt des Monitors und in den offiziellen PS5-Videoausgabeinformationen ([PlayStation: 4K-Auflösung und Videoausgabe auf PS5](https://www.playstation.com/de-de/support/hardware/ps5-4k-resolution-guide/)).
 
 **Prüfe vor dem Kauf:** Suche im Herstellerdatenblatt nach einer Tabelle für die unterstützten Auflösungen und Bildraten pro Anschluss. Wenn du eine PS5 nutzt, kontrolliere zusätzlich unter „Einstellungen → Bildschirm und Video → Videoausgabe“, welche Funktionen dein Bildschirm meldet.
 
@@ -104,7 +104,7 @@ Prüfe vor dem Kauf immer die technischen Angaben zur exakten Modellnummer. Nutz
 ## Quellen und weiterführende Informationen
 
 - [Sony PlayStation: 4K-Auflösung und Videoausgabe auf PS5](https://www.playstation.com/de-de/support/hardware/ps5-4k-resolution-guide/) – offizielle Informationen zu Auflösung, 120 Hz, VRR, HDR und ALLM.
-- [Sony PlayStation: PS5 4K/120-Hz-Unterstützung](https://www.playstation.com/en-us/support/hardware/ps5-4k-resolution-guide/) – HDMI 2.1 und Voraussetzungen für 4K mit 120 Hz.
+- [Sony PlayStation: PS5-Features](https://www.playstation.com/de-de/ps5/ps5-features/) – offizielle Informationen zu 1440p, VRR und ALLM.
 - [RTINGS: Input-Lag-Testmethodik](https://www.rtings.com/monitor/tests/inputs/input-lag) – Messansatz und Abgrenzung zwischen Input Lag und Pixel-Reaktionszeit.
 - [RTINGS: So testen wir Monitore](https://www.rtings.com/monitor/learn/how-we-test) – Überblick über Testablauf und Messverfahren.
 
