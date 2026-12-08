@@ -26,8 +26,6 @@ export async function getStaticPaths() {
     params: { slug: getPostSlug(post.id, post.filePath) },
     props: {
       post,
-      // sortedPosts is newest-first, so "older" (prev) is a higher index
-      // and "newer" (next) is a lower index.
       prevPost:
         index < sortedPosts.length - 1
           ? {
@@ -223,8 +221,10 @@ const ogImage = ogImageUrl
       heading.classList.add("group");
       const link = document.createElement("a");
       link.className =
-        "heading-link ms-2 no-underline opacity-75 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100";
+        "heading-link ms-2 no-underline opacity-0 md:group-hover:opacity-100 md:focus:opacity-100";
       link.href = "#" + heading.id;
+      link.setAttribute("aria-label", "Direktlink zu dieser Überschrift");
+      link.title = "Direktlink zu dieser Überschrift";
 
       const span = document.createElement("span");
       span.ariaHidden = "true";
@@ -292,8 +292,6 @@ const ogImage = ogImageUrl
     let lastFocused = null;
     let removeDragListeners = null;
 
-    // Defer attribute mutations so they don't push the LCP timestamp.
-    // Event listeners below use delegation and don't need the attributes to exist yet.
     requestAnimationFrame(() => {
       const images = Array.from(article.querySelectorAll("img"));
       for (const image of images) {
@@ -334,7 +332,7 @@ const ogImage = ogImageUrl
       image.src = src;
       image.alt = "";
       image.className =
-        "max-h-[90dvh] max-w-[90dvw] cursor-default object-contain transition-transform duration-100 ease-out motion-reduce:transition-none data-[zoom=drag]:cursor-grabbing data-[zoom=drag]:transition-none data-[zoom=in]:cursor-grab";
+        "max-h-[90dvh] max-w-[90dvw] cursor-default object-contain transition-transform duration-100 ease-out motion-reduce:transition-none data-[zoom=drag]:cursor-grabbing data-[zoom=in]:cursor-grab";
 
       overlay.append(closeButton, image);
       overlay.addEventListener("click", e => {
@@ -354,7 +352,6 @@ const ogImage = ogImageUrl
 
       function applyTransform() {
         image.style.transform = `scale(${currentScale}) translate(${translateX}px, ${translateY}px)`;
-        // A backdrop click only closes at fit size, so drop the zoom-out cursor while zoomed.
         overlay?.classList.toggle("cursor-zoom-out", currentScale <= 1);
       }
 
@@ -367,7 +364,6 @@ const ogImage = ogImageUrl
         overlay?.classList.add("cursor-zoom-out");
       }
 
-      // Keep the zoomed image from being panned past its edges.
       function clampTranslate() {
         if (!overlay) return;
         const maxX = Math.max(
@@ -442,7 +438,6 @@ const ogImage = ogImageUrl
               Math.max(1, initialScale * (dist / initialDist))
             );
 
-            // Zoom to the geometric center of the two fingers
             const midX = (t[0].clientX + t[1].clientX) / 2;
             const midY = (t[0].clientY + t[1].clientY) / 2;
             const ox = overlay.clientWidth / 2;
@@ -505,7 +500,6 @@ const ogImage = ogImageUrl
             resetTransform();
           } else {
             image.setAttribute("data-zoom", "in");
-            // Zoom to cursor: adjust translate so the point under cursor stays fixed
             const ox = overlay.clientWidth / 2;
             const oy = overlay.clientHeight / 2;
             translateX =
@@ -591,7 +585,7 @@ const ogImage = ogImageUrl
       }
       const remove = () => el.remove();
       el.addEventListener("transitionend", remove, { once: true });
-      setTimeout(remove, 250); // fallback in case transitionend never fires
+      setTimeout(remove, 250);
       el.classList.remove("opacity-100");
     }
 
@@ -603,7 +597,6 @@ const ogImage = ogImageUrl
       }
     }
 
-    // Keep keyboard focus inside the open dialog.
     function trapFocus(e) {
       if (!overlay) return;
       const focusables = overlay.querySelectorAll(
