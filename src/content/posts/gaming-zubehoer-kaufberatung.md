@@ -25,7 +25,7 @@ Kontrolliere vor dem Kauf, ob das Zubehör ausdrücklich mit deiner Plattform fu
 - **Systemanforderungen:** Bei PC-Zubehör können Betriebssystem, Treiber und verfügbare Anschlüsse entscheidend sein.
 - **Modellgeneration:** Zubehör für eine ältere Konsolengeneration ist nicht automatisch vollständig mit dem Nachfolger kompatibel.
 
-Lies die Angaben des Herstellers anhand der genauen Modellnummer. Bei Konsolen lohnt sich ein Blick in die offizielle Support-Seite. Sony führt beispielsweise auf, welche USB-Anschlüsse der PS5 für Controller, Headsets und Speichergeräte vorgesehen sind ([PlayStation: USB-Anschlüsse der PS5](https://www.playstation.com/de-de/support/hardware/ps5-usb-ports-guide/)). Nintendo veröffentlicht eigene Übersichten zur Zubehör-Kompatibilität zwischen Switch und Switch 2 ([Nintendo: Zubehör-Kompatibilität](https://www.nintendo.com/en-gb/Support/Nintendo-Switch-2/Nintendo-Switch-and-Nintendo-Switch-2-Accessory-Compatibility-2797378.html)).
+Lies die Angaben des Herstellers anhand der genauen Modellnummer. Bei Konsolen lohnt sich ein Blick in die offizielle Support-Seite. Sony führt beispielsweise auf, welche USB-Anschlüsse der PS5 für Controller, Headsets und Speichergeräte vorgesehen sind ([PlayStation: USB-Anschlüsse der PS5](https://www.playstation.com/de-de/support/hardware/ps5-usb-ports-guide/)). Nintendo veröffentlicht eigene Übersichten zur Zubehör-Kompatibilität zwischen Switch und Switch 2 ([Nintendo: Zubehör-Kompatibilität](https://www.nintendo.com/de-de/Hardware/Nintendo-Switch-2/Kompatibilitat-mit-Nintendo-Switch-Zubehor-2786091.html)).
 
 ## 2. Kaufe nach deinem tatsächlichen Bedarf
 
@@ -115,7 +115,7 @@ Prüfe zuerst die offiziellen Kompatibilitätsangaben, danach Lieferumfang und G
 ## Quellen und weiterführende Informationen
 
 - [Sony PlayStation: USB-Anschlüsse der PS5](https://www.playstation.com/de-de/support/hardware/ps5-usb-ports-guide/) – offizielle Informationen zu kompatiblen USB-Anschlüssen und angeschlossenen Geräten.
-- [Nintendo: Zubehör-Kompatibilität für Switch und Switch 2](https://www.nintendo.com/en-gb/Support/Nintendo-Switch-2/Nintendo-Switch-and-Nintendo-Switch-2-Accessory-Compatibility-2797378.html) – Übersicht zur Kompatibilität ausgewählter Zubehörteile zwischen den Konsolengenerationen.
+- [Nintendo: Kompatibilität mit Nintendo-Switch-Zubehör](https://www.nintendo.com/en-gb/Support/Nintendo-Switch-2/Nintendo-Switch-and-Nintendo-Switch-2-Accessory-Compatibility-2797378.html) – Übersicht zur Kompatibilität ausgewählter Zubehörteile zwischen den Konsolengenerationen.
 - [EU: Rückgabe und Widerrufsrecht](https://europa.eu/youreurope/citizens/consumers/shopping/returns/) – Informationen zum Widerrufsrecht bei Fernabsatzkäufen und zu Ausnahmen.
 
 *Redaktioneller Hinweis: Dieser Beitrag ist eine allgemeine Kaufhilfe und enthält keine bezahlten Produktempfehlungen. Kompatibilität kann je nach Modell, Firmware und Plattform variieren. Prüfe vor dem Kauf die aktuellen Angaben des Herstellers und die konkreten Händlerbedingungen.*
