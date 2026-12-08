@@ -115,7 +115,7 @@ Prüfe zuerst die offiziellen Kompatibilitätsangaben, danach Lieferumfang und G
 ## Quellen und weiterführende Informationen
 
 - [Sony PlayStation: USB-Anschlüsse der PS5](https://www.playstation.com/de-de/support/hardware/ps5-usb-ports-guide/) – offizielle Informationen zu kompatiblen USB-Anschlüssen und angeschlossenen Geräten.
-- [Nintendo: Kompatibilität mit Nintendo-Switch-Zubehör](https://www.nintendo.com/en-gb/Support/Nintendo-Switch-2/Nintendo-Switch-and-Nintendo-Switch-2-Accessory-Compatibility-2797378.html) – Übersicht zur Kompatibilität ausgewählter Zubehörteile zwischen den Konsolengenerationen.
+- [Nintendo: Kompatibilität mit Nintendo-Switch-Zubehör](https://www.nintendo.com/de-de/Hardware/Nintendo-Switch-2/Kompatibilitat-mit-Nintendo-Switch-Zubehor-2786091.html) – Übersicht zur Kompatibilität ausgewählter Zubehörteile zwischen den Konsolengenerationen.
 - [EU: Rückgabe und Widerrufsrecht](https://europa.eu/youreurope/citizens/consumers/shopping/returns/) – Informationen zum Widerrufsrecht bei Fernabsatzkäufen und zu Ausnahmen.
 
 *Redaktioneller Hinweis: Dieser Beitrag ist eine allgemeine Kaufhilfe und enthält keine bezahlten Produktempfehlungen. Kompatibilität kann je nach Modell, Firmware und Plattform variieren. Prüfe vor dem Kauf die aktuellen Angaben des Herstellers und die konkreten Händlerbedingungen.*
