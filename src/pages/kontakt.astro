@@ -1,0 +1,43 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import config from "@/config";
+
+const email = "awadawael8@gmail.com";
+const subject = encodeURIComponent("Anfrage an Tech & Gadget Guide");
+const mailto = `mailto:${email}?subject=${subject}`;
+---
+
+<Layout
+  title={`Kontakt | ${config.site.title}`}
+  description="Kontaktiere Tech & Gadget Guide per E-Mail."
+>
+  <Header />
+  <Breadcrumb />
+  <Main pageTitle="Kontakt" class="app-prose">
+    <p>
+      Du hast eine Frage zu einem Ratgeber, möchtest einen Hinweis geben oder
+      mit uns Kontakt aufnehmen? Schreib uns gerne eine E-Mail.
+    </p>
+    <p>
+      <a
+        class="inline-flex items-center rounded-lg bg-accent px-5 py-3 font-semibold text-white no-underline transition-opacity hover:opacity-90"
+        href={mailto}
+      >
+        E-Mail schreiben
+      </a>
+    </p>
+    <p>
+      Alternativ erreichst du uns direkt unter
+      <a href={`mailto:${email}`}>{email}</a>.
+    </p>
+    <p>
+      Beim Klick auf den E-Mail-Link öffnet sich dein E-Mail-Programm. Die
+      Nachricht wird nicht über ein Formular auf dieser Website versendet.
+    </p>
+  </Main>
+  <Footer />
+</Layout>
