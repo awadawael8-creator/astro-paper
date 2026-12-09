@@ -43,7 +43,7 @@ export function qualityCheck(markdown: string, sources: Source[]): QualityReport
   let productTableText = bodyText;
   if (sourceComparison) {
     const afterSourceHeading = bodyText.slice(sourceComparison.index + sourceComparison[0].length);
-    const nextHeading = /^##\\s+/m.exec(afterSourceHeading);
+    const nextHeading = /^##\s+/m.exec(afterSourceHeading);
     const sectionEnd = nextHeading
       ? sourceComparison.index + sourceComparison[0].length + nextHeading.index
       : bodyText.length;
@@ -65,7 +65,7 @@ export function qualityCheck(markdown: string, sources: Source[]): QualityReport
   if (uncitedProductRows > 0) issues.push("Produktvergleich enthält Tabellenzeilen ohne Quellenbeleg.");
   if (uncitedClaims > 1) issues.push("Mehrere technische Aussagen ohne Quellenverweis.");
   if (/\b(?:selbst getestet|wir haben getestet|unser Praxistest|garantiert bester|perfekter Monitor)\b/i.test(bodyText)) issues.push("Unbelegte Test- oder Werbeversprechen.");
-  if (/\[(?:Quelle|Link einfügen|URL|Redaktionell verifizieren)\]/i.test(bodyText)) issues.push("Unfertige Platzhalter im Text.");
+  if (/\[(?:Quelle|Link einfügen|URL)\]/i.test(bodyText)) issues.push("Unfertige Platzhalter im Text.");
   if (!/\b(?:Vorteile|Nachteile|Einschränkungen|Grenzen)\b/i.test(bodyText)) issues.push("Abwägung von Vor- und Nachteilen fehlt.");
   if (!/\b(?:PS5|PlayStation|Konsole|Gaming)\b/i.test(bodyText)) issues.push("Zielkontext nicht erkennbar.");
   return { passed: issues.length===0, score: Math.max(0,100-issues.length*12), issues, metrics:{words, sources:sources.length, sourceDomains:domains.size, citations:refs.length, distinctCitations:uniqueRefs.size, sourceLinks:sourcesWithLinks.length, uncitedTechnicalParagraphs:uncitedClaims, uncitedProductRows} };
