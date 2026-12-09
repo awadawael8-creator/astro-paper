@@ -180,7 +180,7 @@ export default {
       }
       logStage("AI_COMPLETED");
       let draft = extractModelText(result);
-      logStage("AI_TEXT_EXTRACTED", { extractedChars: draft.length, extractedWords: draft.trim() ? draft.trim().split(/\\s+/).length : 0 });
+      logStage("AI_TEXT_EXTRACTED", { extractedChars: draft.length, extractedWords: draft.trim() ? draft.trim().split(/\s+/).length : 0 });
       if (!draft || !draft.trim()) {
         logStage("AI_TEXT_EMPTY", { resultShape: describeModelResult(result).slice(0, 500) });
         return json({ error: "Das KI-Modell hat kein lesbares Textfeld zurückgegeben. Es wurde nichts gespeichert.", details: describeModelResult(result) }, 502);
