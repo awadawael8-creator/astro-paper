@@ -39,10 +39,16 @@ export function qualityCheck(markdown: string, sources: Source[]): QualityReport
   const uncitedClaims = paragraphs.filter(p=>currentClaim.test(p) && !/\[\d+\]/.test(p) && !/\b(?:Checkliste|Prüfbedarf|Quellen)\b/i.test(p)).length;
   // Only inspect product-comparison tables. The automatically generated source-evidence table
   // is a research aid, not a product comparison, and must not trigger product-row citation checks.
-  const sourceComparison = /^##\s+Quellenbasierter Recherchevergleich\s*$/im.exec(bodyText);
-  const productTableText = sourceComparison
-    ? bodyText.slice(0, sourceComparison.index) + bodyText.slice(sourceComparison.index + sourceComparison[0].length).replace(/^\n*\|[^\n]*\n\|[^\n]*\n?/, "")
-    : bodyText;
+  const sourceComparison = /^##\\s+Quellenbasierter Recherchevergleich\\s*$/im.exec(bodyText);
+  let productTableText = bodyText;
+  if (sourceComparison) {
+    const afterSourceHeading = bodyText.slice(sourceComparison.index + sourceComparison[0].length);
+    const nextHeading = /^##\\s+/m.exec(afterSourceHeading);
+    const sectionEnd = nextHeading
+      ? sourceComparison.index + sourceComparison[0].length + nextHeading.index
+      : bodyText.length;
+    productTableText = bodyText.slice(0, sourceComparison.index) + bodyText.slice(sectionEnd);
+  }
   const productRows = productTableText.split("\n").filter(line => /^\|/.test(line) && !/^\|\s*:?-+/.test(line));
   const uncitedProductRows = productRows.filter(line => !/\[\d+\]/.test(line)).length;
 
