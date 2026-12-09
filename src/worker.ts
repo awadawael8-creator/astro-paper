@@ -117,9 +117,7 @@ export default {
       const audience = (body.audience?.trim() || "deutschsprachige Einsteiger und Kaufinteressierte").slice(0, 180);
       const diagnosticId = crypto.randomUUID();
       const requestStartedAt = Date.now();
-      let stage = "REQUEST_VALIDATED";
       const logStage = (name: string, extra: Record<string, string | number> = {}) => {
-        stage = name;
         console.log(JSON.stringify({ diagnosticId, stage: name, elapsedMs: Date.now() - requestStartedAt, ...extra }));
       };
       logStage("REQUEST_VALIDATED");
@@ -220,7 +218,7 @@ export default {
       ].join("\n");
 
       logStage("GITHUB_SAVE_STARTED");
-      const githubResponse = await fetch("https://api.github.com/repos/awadawa8-creator/astro-paper/contents/src/content/posts/" + filename, {
+      const githubResponse = await fetch("https://api.github.com/repos/awadawael8-creator/astro-paper/contents/src/content/posts/" + filename, {
         method: "PUT",
         headers: {
           Authorization: "Bearer " + env.GITHUB_TOKEN,
