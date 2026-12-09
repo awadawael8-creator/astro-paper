@@ -53,6 +53,7 @@ function extractModelText(result: unknown): string {
     }
     return "";
   };
+  if (typeof result === "string") return result.trim();
   if (!result || typeof result !== "object") return "";
   const obj = result as Record<string, unknown>;
 
