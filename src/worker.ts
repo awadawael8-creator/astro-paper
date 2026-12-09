@@ -115,7 +115,16 @@ export default {
       const topic = body.topic?.trim();
       if (!topic || topic.length > 180) return json({ error: "Please provide a topic (1–180 characters)." }, 400);
       const audience = (body.audience?.trim() || "deutschsprachige Einsteiger und Kaufinteressierte").slice(0, 180);
+      const diagnosticId = crypto.randomUUID();
+      const requestStartedAt = Date.now();
+      let stage = "REQUEST_VALIDATED";
+      const logStage = (name: string, extra: Record<string, string | number> = {}) => {
+        stage = name;
+        console.log(JSON.stringify({ diagnosticId, stage: name, elapsedMs: Date.now() - requestStartedAt, ...extra }));
+      };
+      logStage("REQUEST_VALIDATED");
       let research: Array<{ title?: string; url?: string; content?: string; raw_content?: string; score?: number }> = [];
+      logStage("RESEARCH_STARTED");
       try {
         const searchResponse = await fetch("https://api.tavily.com/search", {
           method: "POST",
@@ -136,6 +145,7 @@ export default {
         }
         const searchData = await searchResponse.json() as { results?: Array<{ title?: string; url?: string; content?: string; raw_content?: string; score?: number }> };
         research = cleanSources(searchData.results || []);
+        logStage("RESEARCH_COMPLETED", { sourceCount: research.length });
         if (research.length < 4 || new Set(research.map(x => new URL(x.url!).hostname)).size < 3) return json({ error: "Zu wenige unabhängige Recherchequellen.", details: "Mindestens vier verwertbare URLs aus drei Domains erforderlich. Keine Veröffentlichung." }, 422);
       } catch (error) {
         return json({ error: "Die Web-Recherche konnte nicht durchgeführt werden.", details: String(error).slice(0, 300) }, 502);
@@ -148,6 +158,7 @@ export default {
       }).join("\n\n");
 
       let result: unknown;
+      logStage("AI_STARTED", { sourceCount: research.slice(0, 4).length });
       try {
         result = await env.AI.run(MODEL, {
           max_tokens: 4000,
@@ -168,6 +179,7 @@ export default {
           retryAutomatically: false
         }, busy ? 429 : 502);
       }
+      logStage("AI_COMPLETED");
       let draft = extractModelText(result);
       if (!draft || !draft.trim()) return json({ error: "Das KI-Modell hat kein lesbares Textfeld zurückgegeben. Es wurde nichts gespeichert.", details: describeModelResult(result) }, 502);
       draft = completeEditorialStructure(draft, research.slice(0, 4));
@@ -207,7 +219,8 @@ export default {
         "*KI-gestützter Rechercheentwurf. Quellen und aktuelle Angaben vor Veröffentlichung redaktionell prüfen.*"
       ].join("\n");
 
-      const githubResponse = await fetch("https://api.github.com/repos/awadawael8-creator/astro-paper/contents/src/content/posts/" + filename, {
+      logStage("GITHUB_SAVE_STARTED");
+      const githubResponse = await fetch("https://api.github.com/repos/awadawa8-creator/astro-paper/contents/src/content/posts/" + filename, {
         method: "PUT",
         headers: {
           Authorization: "Bearer " + env.GITHUB_TOKEN,
@@ -226,6 +239,7 @@ export default {
         const errorText = await githubResponse.text();
         return json({ error: "GitHub could not save the draft.", details: errorText.slice(0, 500) }, 502);
       }
+      logStage("GITHUB_SAVE_COMPLETED");
       const saved = await githubResponse.json() as { content?: { path?: string; html_url?: string } };
       return json({
         ok: true,
