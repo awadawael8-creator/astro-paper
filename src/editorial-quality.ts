@@ -53,7 +53,11 @@ export function qualityCheck(markdown: string, sources: Source[]): QualityReport
   if (words < 750) issues.push("Artikel zu kurz: mindestens 750 Wörter.");
   if (words > 1900) issues.push("Artikel zu lang: maximal 1900 Wörter.");
   if (!/^#\s+\S.+/m.test(bodyText) || (bodyText.match(/^##\s+/gm)||[]).length < 5) issues.push("Unzureichende Artikelstruktur.");
-  for (const section of ["Fazit","Kauf-Checkliste","Redaktioneller Prüfbedarf"]) if (!headings.some(h=>h.toLowerCase().includes(section.toLowerCase()))) issues.push("Abschnitt fehlt: "+section);
+  for (const section of ["Fazit","Kauf-Checkliste","Redaktioneller Prüfbedarf","Vorteile","Nachteile und Einschränkungen"]) {
+    if (!headings.some(h => h.trim().toLowerCase() === section.toLowerCase())) {
+      issues.push("Abschnitt fehlt: " + section);
+    }
+  }
   if (!sourceHeading) issues.push("Eigenständiger Quellenabschnitt fehlt.");
   if (!/\|[^\n]+\|\s*\n\|\s*:?-{3,}/.test(bodyText)) issues.push("Vergleichstabelle fehlt.");
   if (uniqueRefs.size < 4 || refs.length < 6) issues.push("Zu wenige Quellenbelege im Fließtext.");
@@ -63,6 +67,6 @@ export function qualityCheck(markdown: string, sources: Source[]): QualityReport
   if (uncitedClaims > 1) issues.push("Mehrere technische Aussagen ohne Quellenverweis.");
   if (/\b(?:selbst getestet|wir haben getestet|unser Praxistest|garantiert bester|perfekter Monitor)\b/i.test(bodyText)) issues.push("Unbelegte Test- oder Werbeversprechen.");
   if (/\[(?:Quelle|Link einfügen|URL)\]/i.test(bodyText)) issues.push("Unfertige Platzhalter im Text.");
-  if (!/\b(?:Vorteile|Nachteile|Einschränkungen|Grenzen)\b/i.test(bodyText)) issues.push("Abwägung von Vor- und Nachteilen fehlt.");
+
   return { passed: issues.length===0, score: Math.max(0,100-issues.length*12), issues, metrics:{words, sources:sources.length, sourceDomains:domains.size, citations:refs.length, distinctCitations:uniqueRefs.size, sourceLinks:sourcesWithLinks.length, uncitedTechnicalParagraphs:uncitedClaims, uncitedProductRows} };
 }
