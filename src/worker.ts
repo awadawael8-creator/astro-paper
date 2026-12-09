@@ -191,8 +191,13 @@ export default {
       }
       logStage("AI_COMPLETED");
       let draft = extractModelText(result);
-      if (!draft || !draft.trim()) return json({ error: "Das KI-Modell hat kein lesbares Textfeld zurückgegeben. Es wurde nichts gespeichert.", details: describeModelResult(result) }, 502);
+      logStage("AI_TEXT_EXTRACTED", { extractedChars: draft.length, extractedWords: draft.trim() ? draft.trim().split(/\\s+/).length : 0 });
+      if (!draft || !draft.trim()) {
+        logStage("AI_TEXT_EMPTY", { resultShape: describeModelResult(result).slice(0, 500) });
+        return json({ error: "Das KI-Modell hat kein lesbares Textfeld zurückgegeben. Es wurde nichts gespeichert.", details: describeModelResult(result) }, 502);
+      }
       draft = completeEditorialStructure(draft, research.slice(0, 4), topic);
+      logStage("STRUCTURE_COMPLETED", { structuredChars: draft.length });
       const diagnosticBody = draft.split(/^##\s+Quellen\s*$/im)[0] || draft;
       const diagnosticWords = diagnosticBody.trim().split(/\s+/).filter(Boolean).length;
       const diagnosticCitations = [...diagnosticBody.matchAll(/\[(\d+)\](?!\()/g)].map(match => Number(match[1]));
