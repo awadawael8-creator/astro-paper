@@ -169,7 +169,7 @@ export default {
         }, busy ? 429 : 502);
       }
       let draft = extractModelText(result);
-      if (!draft || !draft.trim()) return json({ error: "Das KI-Modell hat kein lesbares Textfeld zurückgegeben. Es wurde nichts gespeichert.", details: "Antwortformat des Modells konnte nicht als Artikeltext erkannt werden." }, 502);
+      if (!draft || !draft.trim()) return json({ error: "Das KI-Modell hat kein lesbares Textfeld zurückgegeben. Es wurde nichts gespeichert.", details: describeModelResult(result) }, 502);
       draft = completeEditorialStructure(draft, research.slice(0, 4));
       let report = qualityCheck(draft, research.slice(0, 4));
       if (!report.passed) {
