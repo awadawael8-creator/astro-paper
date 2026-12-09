@@ -34,7 +34,7 @@ function checkProductRowEvidence(line: string, sources: Source[]): boolean {
   const model = cells[0].toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const modelTokens = model.split(/\s+/).filter(token => token.length > 1 && !["logitech", "razer"].includes(token));
   const row = cells.join(" ").toLowerCase();
-  const numericFacts = [...row.matchAll(/\d+(?:[.,]\d+)?\s*(?:dpi|g|gramm|kg|€|euro|stunden|h|ms|hz|ips)\b/gi)].map(match => normalizedDigits(match[0]));
+  const numericFacts = [...row.matchAll(/\d+(?:[.,]\d+)?\s*(?:(?:dpi|g|gramm|kg|euro|stunden|h|ms|hz|ips)\b|€)/gi)].map(match => normalizedDigits(match[0]));
   const wirelessClaim = /\bkabellos\b|\bwireless\b/i.test(row);
   const wiredClaim = /\bkabelgebunden\b|\bwired\b/i.test(row);
   return refs.some(ref => {
