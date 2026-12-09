@@ -193,6 +193,19 @@ export default {
       let draft = extractModelText(result);
       if (!draft || !draft.trim()) return json({ error: "Das KI-Modell hat kein lesbares Textfeld zurückgegeben. Es wurde nichts gespeichert.", details: describeModelResult(result) }, 502);
       draft = completeEditorialStructure(draft, research.slice(0, 4), topic);
+      const diagnosticBody = draft.split(/^##\\s+Quellen\\s*$/im)[0] || draft;
+      const diagnosticWords = diagnosticBody.trim().split(/\\s+/).filter(Boolean).length;
+      const diagnosticCitations = [...diagnosticBody.matchAll(/\\[(\\d+)\\](?!\\()/g)].map(match => Number(match[1]));
+      logStage("AI_RESPONSE_ANALYZED", {
+        chars: draft.length,
+        words: diagnosticWords,
+        citationCount: diagnosticCitations.length,
+        distinctCitations: new Set(diagnosticCitations).size,
+        hasH1: /^#\\s+\\S.+/m.test(diagnosticBody),
+        h2Count: (diagnosticBody.match(/^##\\s+/gm) || []).length,
+        hasFazit: /^##\\s+Fazit\\s*$/im.test(diagnosticBody),
+        hasComparisonTable: /\\|[^\\n]+\\|\\s*\\n\\|\\s*:?-{3,}/.test(diagnosticBody)
+      });
       let report = qualityCheck(draft, research.slice(0, 4));
       if (!report.passed) {
         // Do not make a second expensive model call: return the quality report and save nothing.
