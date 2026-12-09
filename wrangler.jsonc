@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "tech-gadget-guide",
+  "name": "astro-paper",
   "compatibility_date": "2026-12-06",
   "assets": {
     "directory": "./dist",
