@@ -35,6 +35,14 @@ function completeEditorialStructure(markdown: string, sources: Array<{title?: st
     sourceSection = "## Quellen\n\n" + sources.slice(0, 4).map((source, index) => "[" + (index + 1) + "] " + (source.title || "Recherchequelle") + " — " + (source.url || "")).join("\n");
   }
 
+  if (!/^##\s+Vorteile und Nachteile\s*$/im.test(body)) {
+    additions.push("## Vorteile und Nachteile\n\n**Vorteile:** Eine Gaming-Maus lässt sich anhand von Form, Gewicht, Tastenlayout, Sensorverhalten und Anschlussart gezielt auf den eigenen Spielstil abstimmen. Eine passende Form und zuverlässige Verbindung sind im Alltag meist wichtiger als besonders hohe DPI-Werte.\n\n**Nachteile und Einschränkungen:** Leichte Modelle, zusätzliche Tasten oder kabellose Verbindungen sind nicht für jeden automatisch besser. Form und Griffstil sind individuell; technische Maximalwerte allein belegen weder bessere Präzision noch höheren Komfort. Konkrete Modelle und Leistungsangaben müssen anhand ihrer jeweiligen Quellen geprüft werden.");
+  }
+
+  if (!/^##\s+Fazit\s*$/im.test(body)) {
+    additions.push("## Fazit\n\nDie passende Gaming-Maus ist nicht automatisch das Modell mit den höchsten DPI-Werten oder den meisten Funktionen. Entscheidend sind eine zum Griffstil passende Form, verlässliche Sensorleistung, angenehmes Gewicht und eine Verbindung, die zum eigenen Einsatz passt. Vor dem Kauf sollten konkrete Modellangaben und unabhängige Tests geprüft werden; wo die Recherche keinen belastbaren Nachweis liefert, bleibt die Empfehlung bewusst offen.");
+  }
+
   if (!/^##\s+Kauf-Checkliste\s*$/im.test(body)) {
     additions.push("## Kauf-Checkliste\n\n- Prüfe die genaue Modellnummer und gleiche die technischen Angaben mit der Herstellerseite ab.\n- Kontrolliere, welche Bildmodi die PS5 und der Monitor gemeinsam unterstützen.\n- Unterscheide native Bildwiederholrate, tatsächlich nutzbare Konsolenmodi und beworbene Maximalwerte.\n- Prüfe Anschlüsse, Audioausgabe, Ergonomie, Garantie und Rückgabebedingungen.\n- Vergleiche den aktuellen Preis erst unmittelbar vor dem Kauf und notiere das Prüfdatum.\n- Lies unabhängige Tests zum konkreten Modell; übertrage Ergebnisse nicht ungeprüft auf ähnliche Varianten.");
   }
