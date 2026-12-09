@@ -37,7 +37,13 @@ export function qualityCheck(markdown: string, sources: Source[]): QualityReport
   const paragraphs = bodyText.split(/\n\s*\n/).filter(p=>!p.startsWith("#") && p.length>180);
   const currentClaim = /\b(?:\d{2,4}\s?(?:€|Euro|Hz|ms|Zoll|inch)|HDMI\s*2\.1|OLED|IPS|HDR\d+|4K|QHD|WQHD|VRR)\b/i;
   const uncitedClaims = paragraphs.filter(p=>currentClaim.test(p) && !/\[\d+\]/.test(p) && !/\b(?:Checkliste|Prüfbedarf|Quellen)\b/i.test(p)).length;
-  const productRows = bodyText.split("\n").filter(line => /^\|/.test(line) && !/^\|\s*:?-+/.test(line) && !/Monitor\s*\|/i.test(line));
+  // Only inspect product-comparison tables. The automatically generated source-evidence table
+  // is a research aid, not a product comparison, and must not trigger product-row citation checks.
+  const sourceComparison = /^##\s+Quellenbasierter Recherchevergleich\s*$/im.exec(bodyText);
+  const productTableText = sourceComparison
+    ? bodyText.slice(0, sourceComparison.index) + bodyText.slice(sourceComparison.index + sourceComparison[0].length).replace(/^\n*\|[^\n]*\n\|[^\n]*\n?/, "")
+    : bodyText;
+  const productRows = productTableText.split("\n").filter(line => /^\|/.test(line) && !/^\|\s*:?-+/.test(line));
   const uncitedProductRows = productRows.filter(line => !/\[\d+\]/.test(line)).length;
 
   if (sources.length < 4 || domains.size < 3) issues.push("Zu wenig unterschiedliche Recherchequellen (mindestens 4 URLs aus 3 Domains).");
