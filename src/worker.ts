@@ -210,8 +210,31 @@ export default {
         hasComparisonTable: Number(/\|[^\n]+\|\s*\n\|\s*:?-{3,}/.test(diagnosticBody))
       });
       let report = qualityCheck(draft, research.slice(0, 4));
+      if (!report.passed && report.metrics.words >= 750 && research.length >= 4) {
+        // One narrowly scoped repair pass: fix missing editorial requirements without inventing facts.
+        logStage("AI_REPAIR_STARTED", { issueCount: report.issues.length });
+        try {
+          const repairResult = await env.AI.run(MODEL, {
+            max_tokens: 5000,
+            temperature: 0.1,
+            messages: [
+              { role: "system", content: "Du bist ein sorgfältiger Schlussredakteur. Überarbeite den gelieferten deutschen Kaufberater vollständig. Erhalte alle belegten Fakten und URLs; erfinde nichts und entferne unbelegte Aussagen. Erfülle exakt die genannten Qualitätsmängel. Der Artikel muss 750–950 echte Wörter im Haupttext haben. Nutze Quellenmarken [1] bis [4] direkt bei belegbaren Aussagen und mindestens sechs Quellenverweise insgesamt, sofern die Quellen das stützen. Füge eine konkrete Abwägung mit den Überschriften '## Vorteile' und '## Nachteile und Einschränkungen' ein. Füge exakt '## Redaktioneller Prüfbedarf' mit offenen Prüfpunkten ein. Behalte '## Fazit', '## Kauf-Checkliste', eine Vergleichstabelle mit Belegen und '## Quellen' mit den unveränderten Original-URLs. Keine pauschalen Checklisten, die nicht zum Thema passen. Gib ausschließlich den vollständigen Markdown-Artikel zurück." },
+              { role: "user", content: "Thema: " + topic + "\nQualitätsmängel: " + report.issues.join(" | ") + "\n\nQuellenmaterial (nur diese Quellen verwenden):\n" + sourcePack + "\n\nÜberarbeite diesen Artikel und behebe die genannten Mängel, ohne Fakten zu erfinden:\n\n" + draft }
+            ]
+          }, { rejectIfBusy: true });
+          const repaired = extractModelText(repairResult);
+          if (repaired.trim()) {
+            draft = completeEditorialStructure(repaired, research.slice(0, 4), topic);
+            report = qualityCheck(draft, research.slice(0, 4));
+            logStage("AI_REPAIR_COMPLETED", { words: report.metrics.words, passed: Number(report.passed), issueCount: report.issues.length });
+          } else {
+            logStage("AI_REPAIR_EMPTY");
+          }
+        } catch (error) {
+          logStage("AI_REPAIR_FAILED", { detail: String(error).slice(0, 180) });
+        }
+      }
       if (!report.passed) {
-        // Do not make a second expensive model call: return the quality report and save nothing.
         return json({
           error: "Qualitätskontrolle nicht bestanden. Kein Entwurf gespeichert.",
           details: report.issues.join(" | "),
