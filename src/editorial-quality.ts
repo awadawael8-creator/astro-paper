@@ -64,6 +64,5 @@ export function qualityCheck(markdown: string, sources: Source[]): QualityReport
   if (/\b(?:selbst getestet|wir haben getestet|unser Praxistest|garantiert bester|perfekter Monitor)\b/i.test(bodyText)) issues.push("Unbelegte Test- oder Werbeversprechen.");
   if (/\[(?:Quelle|Link einfügen|URL)\]/i.test(bodyText)) issues.push("Unfertige Platzhalter im Text.");
   if (!/\b(?:Vorteile|Nachteile|Einschränkungen|Grenzen)\b/i.test(bodyText)) issues.push("Abwägung von Vor- und Nachteilen fehlt.");
-  if (!/\b(?:PS5|PlayStation|Konsole|Gaming)\b/i.test(bodyText)) issues.push("Zielkontext nicht erkennbar.");
   return { passed: issues.length===0, score: Math.max(0,100-issues.length*12), issues, metrics:{words, sources:sources.length, sourceDomains:domains.size, citations:refs.length, distinctCitations:uniqueRefs.size, sourceLinks:sourcesWithLinks.length, uncitedTechnicalParagraphs:uncitedClaims, uncitedProductRows} };
 }
