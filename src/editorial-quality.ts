@@ -45,7 +45,10 @@ export function qualityCheck(markdown: string, sources: Source[]): QualityReport
     const afterHeading = bodyText.slice(productComparison.index + productComparison[0].length);
     const nextHeading = /^##\s+/m.exec(afterHeading);
     const section = nextHeading ? afterHeading.slice(0, nextHeading.index) : afterHeading;
-    productRows = section.split("\n").filter(line => /^\|/.test(line) && !/^\|\s*:?-+/.test(line));
+    const tableLines = section.split("\n").filter(line => /^\|/.test(line));
+    // The first non-separator row is the table header, not a factual product row.
+    const dataRows = tableLines.filter(line => !/^\|\s*:?-+/.test(line)).slice(1);
+    productRows = dataRows;
   }
   const uncitedProductRows = productRows.filter(line => !/\[\d+\]/.test(line)).length;
 
