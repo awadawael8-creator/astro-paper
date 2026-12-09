@@ -59,33 +59,40 @@ function completeEditorialStructure(markdown: string, sources: Array<{title?: st
 }
 
 function extractModelText(result: unknown): string {
-  if (typeof result === "string") return result;
-  if (!result || typeof result !== "object") return "";
-  const value = result as {
-    response?: unknown;
-    output_text?: unknown;
-    content?: unknown;
-    choices?: Array<{ message?: { content?: unknown }; text?: unknown }>;
-    output?: Array<{ type?: string; text?: unknown; content?: Array<{ type?: string; text?: unknown }> }>;
-  };
-  if (typeof value.response === "string") return value.response;
-  if (typeof value.output_text === "string") return value.output_text;
-  if (typeof value.content === "string") return value.content;
-  if (Array.isArray(value.choices)) {
-    const choice = value.choices[0];
-    const message = choice?.message?.content;
-    if (typeof message === "string") return message;
-    if (Array.isArray(message)) return message.map(part => typeof part === "object" && part && "text" in part ? String((part as {text: unknown}).text || "") : "").join("");
-    if (typeof choice?.text === "string") return choice.text;
+  const visited = new Set<object>();
+  function read(value: unknown, depth = 0): string {
+    if (typeof value === "string") return value.trim();
+    if (!value || typeof value !== "object" || depth > 5 || visited.has(value)) return "";
+    visited.add(value);
+    if (Array.isArray(value)) {
+      return value.map(item => {
+        if (typeof item === "string") return item;
+        if (item && typeof item === "object" && "text" in item) return read((item as { text?: unknown }).text, depth + 1);
+        return read(item, depth + 1);
+      }).filter(Boolean).join("\n").trim();
+    }
+    const obj = value as Record<string, unknown>;
+    // Workers AI models commonly return { response: string }; compatible chat
+    // endpoints may wrap text under choices, output, result, or data.
+    for (const key of ["response", "output_text", "text", "content", "message", "choices", "output", "result", "data"]) {
+      if (key in obj) {
+        const text = read(obj[key], depth + 1);
+        if (text) return text;
+      }
+    }
+    return "";
   }
-  if (Array.isArray(value.output)) {
-    return value.output.flatMap(item => {
-      if (typeof item.text === "string") return [item.text];
-      if (Array.isArray(item.content)) return item.content.map(part => typeof part.text === "string" ? part.text : "");
-      return [];
-    }).join("\\n");
-  }
-  return "";
+  return read(result);
+}
+
+function describeModelResult(result: unknown): string {
+  if (result === null) return "Antworttyp: null.";
+  if (typeof result !== "object") return "Antworttyp: " + typeof result + ".";
+  if (Array.isArray(result)) return "Antworttyp: Array mit " + result.length + " Elementen.";
+  const obj = result as Record<string, unknown>;
+  const keys = Object.keys(obj).slice(0, 20);
+  const fieldTypes = keys.map(key => key + "=" + (Array.isArray(obj[key]) ? "array" : obj[key] === null ? "null" : typeof obj[key]));
+  return "Antwortfelder: " + (fieldTypes.join(", ") || "keine erkennbaren Felder") + ".";
 }
 
 export default {
