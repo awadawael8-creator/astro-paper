@@ -15,12 +15,13 @@ function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
 }
 
-function completeEditorialStructure(markdown: string, sources: Array<{title?: string; url?: string; content?: string; raw_content?: string}>): string {
+function completeEditorialStructure(markdown: string, sources: Array<{title?: string; url?: string; content?: string; raw_content?: string}>, topic: string): string {
   let article = markdown.trim();
   const sourceHeading = /^##\s+Quellen\s*$/im.exec(article);
   let body = sourceHeading ? article.slice(0, sourceHeading.index).trim() : article;
   let sourceSection = sourceHeading ? article.slice(sourceHeading.index) : "";
   const additions: string[] = [];
+  if (!/^#\s+\S.+/m.test(body)) body = "# " + topic.replace(/[\r\n#]/g, " ").trim() + "\n\n" + body;
   // Remove model-generated comparison tables; their product claims may not be adequately sourced.
   body = body.replace(/(?:^|\n)(?:\|[^\n]*\|\s*(?:\n|$))+/g, "\n").trim();
   if (sourceHeading) {
@@ -191,7 +192,7 @@ export default {
       logStage("AI_COMPLETED");
       let draft = extractModelText(result);
       if (!draft || !draft.trim()) return json({ error: "Das KI-Modell hat kein lesbares Textfeld zurückgegeben. Es wurde nichts gespeichert.", details: describeModelResult(result) }, 502);
-      draft = completeEditorialStructure(draft, research.slice(0, 4));
+      draft = completeEditorialStructure(draft, research.slice(0, 4), topic);
       let report = qualityCheck(draft, research.slice(0, 4));
       if (!report.passed) {
         // Do not make a second expensive model call: return the quality report and save nothing.
