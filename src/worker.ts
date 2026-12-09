@@ -74,7 +74,7 @@ function extractModelText(result: unknown): string {
     const obj = value as Record<string, unknown>;
     // Workers AI models commonly return { response: string }; compatible chat
     // endpoints may wrap text under choices, output, result, or data.
-    for (const key of ["response", "output_text", "text", "content", "message", "choices", "output", "result", "data"]) {
+    for (const key of ["response", "output_text", "text", "content", "message", "choices", "delta", "reasoning_content", "reasoning", "answer", "output", "result", "data"]) {
       if (key in obj) {
         const text = read(obj[key], depth + 1);
         if (text) return text;
@@ -92,7 +92,11 @@ function describeModelResult(result: unknown): string {
   const obj = result as Record<string, unknown>;
   const keys = Object.keys(obj).slice(0, 20);
   const fieldTypes = keys.map(key => key + "=" + (Array.isArray(obj[key]) ? "array" : obj[key] === null ? "null" : typeof obj[key]));
-  return "Antwortfelder: " + (fieldTypes.join(", ") || "keine erkennbaren Felder") + ".";
+  const firstChoice = Array.isArray(obj.choices) ? obj.choices[0] : undefined;
+  const choiceShape = firstChoice && typeof firstChoice === "object"
+    ? "; choices[0]: " + Object.entries(firstChoice as Record<string, unknown>).map(([key, value]) => key + "=" + (Array.isArray(value) ? "array" : value === null ? "null" : typeof value)).join(", ")
+    : "";
+  return "Antwortfelder: " + (fieldTypes.join(", ") || "keine erkennbaren Felder") + choiceShape + ".";
 }
 
 export default {
