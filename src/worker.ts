@@ -178,7 +178,16 @@ export default {
           retryAutomatically: false
         }, busy ? 429 : 502);
       }
-      logStage("AI_COMPLETED");
+      const aiResult = result as {
+        choices?: Array<{ finish_reason?: unknown }>;
+        usage?: { prompt_tokens?: unknown; completion_tokens?: unknown; total_tokens?: unknown };
+      };
+      logStage("AI_COMPLETED", {
+        finishReason: String(aiResult.choices?.[0]?.finish_reason ?? "unknown"),
+        promptTokens: Number(aiResult.usage?.prompt_tokens ?? 0),
+        completionTokens: Number(aiResult.usage?.completion_tokens ?? 0),
+        totalTokens: Number(aiResult.usage?.total_tokens ?? 0)
+      });
       let draft = extractModelText(result);
       logStage("AI_TEXT_EXTRACTED", { extractedChars: draft.length, extractedWords: draft.trim() ? draft.trim().split(/\s+/).length : 0 });
       if (!draft || !draft.trim()) {
