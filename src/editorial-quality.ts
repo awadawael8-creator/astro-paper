@@ -39,7 +39,7 @@ export function qualityCheck(markdown: string, sources: Source[]): QualityReport
   const uncitedClaims = paragraphs.filter(p=>currentClaim.test(p) && !/\[\d+\]/.test(p) && !/\b(?:Checkliste|Prüfbedarf|Quellen)\b/i.test(p)).length;
   // Only inspect product-comparison tables. The automatically generated source-evidence table
   // is a research aid, not a product comparison, and must not trigger product-row citation checks.
-  const sourceComparison = /^##\\s+Quellenbasierter Recherchevergleich\\s*$/im.exec(bodyText);
+  const sourceComparison = /^##\s+Quellenbasierter Recherchevergleich\s*$/im.exec(bodyText);
   let productTableText = bodyText;
   if (sourceComparison) {
     const afterSourceHeading = bodyText.slice(sourceComparison.index + sourceComparison[0].length);
