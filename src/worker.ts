@@ -2,7 +2,7 @@ import { cleanSources, qualityCheck } from "./editorial-quality";
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   AI: {
-    run(model: string, input: { messages: Array<{ role: "system" | "user"; content: string }>; max_completion_tokens?: number; temperature?: number; chat_template_kwargs?: { enable_thinking?: boolean } }, options?: { rejectIfBusy?: boolean }): Promise<{ response?: string } | string>;
+    run(model: string, input: { messages: Array<{ role: "system" | "user"; content: string }>; max_completion_tokens?: number; temperature?: number; chat_template_kwargs?: { enable_thinking?: boolean } }, options?: { rejectIfBusy?: boolean }): Promise<unknown>;
   };
   ADMIN_TOKEN?: string;
   GITHUB_TOKEN?: string;
@@ -95,7 +95,17 @@ function describeModelResult(result: unknown): string {
   const choiceShape = firstChoice && typeof firstChoice === "object"
     ? "; choices[0]: " + Object.entries(firstChoice as Record<string, unknown>).map(([key, value]) => key + "=" + (Array.isArray(value) ? "array" : value === null ? "null" : typeof value)).join(", ")
     : "";
-  return "Antwortfelder: " + (fieldTypes.join(", ") || "keine erkennbaren Felder") + choiceShape + ".";
+  const firstMessage = firstChoice && typeof firstChoice === "object"
+    ? (firstChoice as Record<string, unknown>).message
+    : undefined;
+  const messageShape = firstMessage && typeof firstMessage === "object"
+    ? "; choices[0].message: " + Object.entries(firstMessage as Record<string, unknown>).map(([key, value]) => {
+        const detail = Array.isArray(value) ? "array" : value === null ? "null" : typeof value;
+        const chars = typeof value === "string" ? "(" + value.length + " chars)" : "";
+        return key + "=" + detail + chars;
+      }).join(", ")
+    : "";
+  return "Antwortfelder: " + (fieldTypes.join(", ") || "keine erkennbaren Felder") + choiceShape + messageShape + ".";
 }
 
 export default {
@@ -190,6 +200,7 @@ export default {
         completionTokens: Number(aiResult.usage?.completion_tokens ?? 0),
         totalTokens: Number(aiResult.usage?.total_tokens ?? 0)
       });
+      logStage("AI_RESPONSE_SHAPE", { shape: describeModelResult(result).slice(0, 700) });
       let draft = extractModelText(result);
       logStage("AI_TEXT_EXTRACTED", { extractedChars: draft.length, extractedWords: draft.trim() ? draft.trim().split(/\s+/).length : 0 });
       if (!draft || !draft.trim()) {
