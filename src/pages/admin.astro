@@ -68,7 +68,7 @@ import Footer from "@/components/Footer.astro";
         body: JSON.stringify({ topic: topicInput.value, audience: audienceInput?.value || "" })
       });
       const data = await response.json();
-      if (!response.ok) throw new Error([data.error || "Die Anfrage ist fehlgeschlagen.", data.details ? "GitHub-Details: " + data.details : "", "HTTP " + response.status].filter(Boolean).join(" "));
+      if (!response.ok) throw new Error([data.error || "Die Anfrage ist fehlgeschlagen.", data.details ? "Details: " + data.details : "", "HTTP " + response.status].filter(Boolean).join(" "));
       savedPath.textContent = data.path || "In GitHub gespeichert";
       result.classList.remove("hidden");
       status.textContent = "Fertig! Qualitätsprüfung bestanden. Entwurf gespeichert, nicht veröffentlicht.";
