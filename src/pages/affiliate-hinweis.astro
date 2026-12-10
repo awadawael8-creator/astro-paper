@@ -20,9 +20,8 @@ const { Content } = await render(entry);
 
 <Layout
   title={`Affiliate-Hinweis | ${config.site.title}`}
-  description={
-    entry.data.description ?? "Informationen zu Affiliate-Links und Werbung."
-  }
+  description={entry.data.description ??
+    "Informationen zu Affiliate-Links und Werbung."}
   ogImage={entry.data.ogImage}
   canonicalURL={entry.data.canonicalURL}
 >
