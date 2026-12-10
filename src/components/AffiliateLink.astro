@@ -1,0 +1,28 @@
+---
+type Props = {
+  href: string;
+  merchant: string;
+  label?: string;
+};
+
+const { href, merchant, label = "Preis ansehen" } = Astro.props;
+const destination = new URL(href);
+if (destination.protocol !== "https:") {
+  throw new Error("Affiliate links must use HTTPS.");
+}
+---
+
+<span class="my-3 flex flex-col gap-1">
+  <a
+    href={destination.href}
+    target="_blank"
+    rel="sponsored nofollow noopener noreferrer"
+    class="inline-flex w-fit items-center rounded-lg border border-border px-4 py-2 font-semibold text-accent underline underline-offset-4 hover:border-accent"
+  >
+    {label} bei {merchant}
+  </a>
+  <span class="text-xs text-foreground/70">
+    Werbung · Affiliate-Link: Wenn du über diesen Link einkaufst, können wir
+    eine Provision erhalten. Für dich entstehen dadurch keine Mehrkosten.
+  </span>
+</span>

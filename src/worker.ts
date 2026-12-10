@@ -1,3 +1,4 @@
+/* eslint-disable no-console -- Cloudflare Worker logs are required for runtime diagnostics. */
 import { cleanSources, qualityCheck } from "./editorial-quality";
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
