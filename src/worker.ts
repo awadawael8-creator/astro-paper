@@ -108,7 +108,7 @@ function describeModelResult(result: unknown): string {
   return "Antwortfelder: " + (fieldTypes.join(", ") || "keine erkennbaren Felder") + choiceShape + messageShape + ".";
 }
 
-export default {
+const worker = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === "/api/health" && request.method === "GET") {
@@ -290,5 +290,114 @@ export default {
       });
     }
     return env.ASSETS.fetch(request);
+  },
+  async scheduled(
+    controller: { scheduledTime: number; cron: string },
+    env: Env,
+    ctx: { waitUntil(promise: Promise<unknown>): void }
+  ) {
+    const task = (async () => {
+      const scheduledDate = new Date(controller.scheduledTime);
+      const berlinHour = Number(new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Europe/Berlin",
+        hour: "2-digit",
+        hourCycle: "h23"
+      }).format(scheduledDate));
+      // Two UTC cron slots cover 08:00 in both CET and CEST; only one slot proceeds.
+      if (berlinHour !== 8) return;
+      if (!env.ADMIN_TOKEN || !env.GITHUB_TOKEN || !env.TAVILY_API_KEY) {
+        console.error("AUTOPILOT_SKIPPED: required secrets are not configured.");
+        return;
+      }
+
+      console.log(JSON.stringify({ stage: "AUTOPILOT_TOPIC_DISCOVERY_STARTED", scheduledTime: controller.scheduledTime }));
+      const discovery = await fetch("https://api.tavily.com/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          api_key: env.TAVILY_API_KEY,
+          query: "aktuelle Gaming Hardware Technik Gadgets Kaufberatung Deutschland neue Produkte Trends",
+          search_depth: "basic",
+          topic: "general",
+          max_results: 8,
+          include_answer: false,
+          include_raw_content: false
+        })
+      });
+      if (!discovery.ok) {
+        console.error("AUTOPILOT_TOPIC_DISCOVERY_FAILED", discovery.status, (await discovery.text()).slice(0, 300));
+        return;
+      }
+      const discoveryData = await discovery.json() as {
+        results?: Array<{ title?: string; url?: string; content?: string }>;
+      };
+      const candidates = (discoveryData.results || [])
+        .map(item => ({ title: (item.title || "").trim(), url: item.url || "" }))
+        .filter(item => item.title.length >= 24 && item.title.length <= 150 && item.url.startsWith("https://"));
+
+      if (!candidates.length) {
+        console.log("AUTOPILOT_NO_TOPIC: no suitable topic found.");
+        return;
+      }
+
+      // Read existing post filenames first. If GitHub cannot be checked, fail closed to avoid duplicates.
+      const postsResponse = await fetch("https://api.github.com/repos/awadawael8-creator/astro-paper/contents/src/content/posts?ref=main", {
+        headers: {
+          Authorization: "Bearer " + env.GITHUB_TOKEN,
+          "X-GitHub-Api-Version": "2022-11-28",
+          Accept: "application/vnd.github+json",
+          "User-Agent": "Tech-Gadget-Guide-Worker"
+        }
+      });
+      if (!postsResponse.ok) {
+        console.error("AUTOPILOT_DUPLICATE_CHECK_FAILED", postsResponse.status);
+        return;
+      }
+      const existingPosts = await postsResponse.json() as Array<{ name?: string }>;
+      const existingNames = existingPosts.map(item => (item.name || "").toLowerCase());
+      const slugify = (value: string) => value.toLowerCase().normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+      const stopWords = new Set(["die", "der", "das", "und", "mit", "für", "von", "im", "in", "am", "auf", "neue", "neuen", "besten", "beste", "2026", "2027"]);
+      const topicTokens = (value: string) => slugify(value).split("-").filter(token => token.length > 2 && !stopWords.has(token));
+      const candidate = candidates.find(item => {
+        const tokens = topicTokens(item.title);
+        if (tokens.length < 3) return false;
+        return !existingNames.some(name => {
+          const existing = new Set(topicTokens(name.replace(/-\d{8,}-.+\.md$/, "")));
+          const overlap = tokens.filter(token => existing.has(token)).length / tokens.length;
+          return overlap >= 0.65;
+        });
+      });
+      if (!candidate) {
+        console.log("AUTOPILOT_NO_TOPIC: all candidates appear too similar to existing posts.");
+        return;
+      }
+
+      console.log(JSON.stringify({ stage: "AUTOPILOT_TOPIC_SELECTED", topic: candidate.title }));
+      const draftResponse = await worker.fetch(new Request("https://internal/api/draft", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + env.ADMIN_TOKEN
+        },
+        body: JSON.stringify({
+          topic: candidate.title,
+          audience: "deutschsprachige Gaming- und Technikinteressierte; redaktioneller Kaufberater"
+        })
+      }), env);
+      const resultText = await draftResponse.text();
+      if (!draftResponse.ok) {
+        console.error("AUTOPILOT_DRAFT_FAILED", draftResponse.status, resultText.slice(0, 1000));
+        return;
+      }
+      console.log("AUTOPILOT_DRAFT_SAVED", resultText.slice(0, 1000));
+    })().catch(error => {
+      console.error("AUTOPILOT_FAILED", String(error).slice(0, 1000));
+    });
+    ctx.waitUntil(task);
   }
 };
+
+export default worker;
