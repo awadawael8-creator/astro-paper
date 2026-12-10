@@ -7,6 +7,7 @@ on:
   pull_request:
     types:
       - opened
+      - edited
       - synchronize
       - reopened
   workflow_call:
@@ -20,6 +21,8 @@ jobs:
     steps:
       - name: "☁️ Checkout repository"
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: "📦 Install pnpm"
         uses: pnpm/action-setup@v6
@@ -38,10 +41,13 @@ jobs:
       - name: "🔎 Lint code"
         run: pnpm run lint
 
-      - name: "📝 Checking format of affiliate additions"
+      - name: "📝 Checking format of changed files"
+        shell: bash
         run: |
-          pnpm exec prettier --write src/components/AffiliateLink.astro src/content/pages/affiliate-hinweis.md src/pages/affiliate-hinweis.astro
-          pnpm exec prettier --check src/components/AffiliateLink.astro src/content/pages/affiliate-hinweis.md src/pages/affiliate-hinweis.astro
+          files=$(git diff --name-only --diff-filter=ACMRT origin/${{ github.event.pull_request.base.ref }}...HEAD | grep -E '\\.(astro|md|mdx|json|yaml|yml|ts|js|css)$' || true)
+          if [ -n "$files" ]; then
+            pnpm exec prettier --check $files
+          fi
 
       - name: "🚀 Build the project"
         run: pnpm run build
