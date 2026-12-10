@@ -16,6 +16,9 @@
     }
   },
   "main": "src/worker.ts",
+  "triggers": {
+    "crons": ["0 6,7 * * *"]
+  },
   "ai": {
     "binding": "AI"
   }
