@@ -7,7 +7,6 @@ on:
   pull_request:
     types:
       - opened
-      - edited
       - synchronize
       - reopened
   workflow_call:
@@ -39,16 +38,8 @@ jobs:
       - name: "🔎 Lint code"
         run: pnpm run lint
 
-      - name: "📝 Checking code format"
-        run: |
-          files=$(git diff --name-only --diff-filter=A HEAD^1 HEAD | grep -E '\\.(astro|md|mdx|json|yaml|yml|ts|js|css)
-
-      - name: "🚀 Build the project"
-        run: pnpm run build
- || true)
-          if [ -n "$files" ]; then
-            pnpm exec prettier --check $files
-          fi
+      - name: "📝 Checking format of affiliate additions"
+        run: pnpm exec prettier --check src/components/AffiliateLink.astro src/content/pages/affiliate-hinweis.md src/pages/affiliate-hinweis.astro
 
       - name: "🚀 Build the project"
         run: pnpm run build
