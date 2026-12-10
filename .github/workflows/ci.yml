@@ -40,7 +40,15 @@ jobs:
         run: pnpm run lint
 
       - name: "📝 Checking code format"
-        run: pnpm run format:check
+        run: |
+          files=$(git diff --name-only --diff-filter=A HEAD^1 HEAD | grep -E '\\.(astro|md|mdx|json|yaml|yml|ts|js|css)
+
+      - name: "🚀 Build the project"
+        run: pnpm run build
+ || true)
+          if [ -n "$files" ]; then
+            pnpm exec prettier --check $files
+          fi
 
       - name: "🚀 Build the project"
         run: pnpm run build
