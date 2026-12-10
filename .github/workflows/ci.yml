@@ -44,7 +44,7 @@ jobs:
       - name: "📝 Checking format of changed files"
         shell: bash
         run: |
-          files=$(git diff --name-only --diff-filter=ACMRT origin/${{ github.event.pull_request.base.ref }}...HEAD | grep -E '\\.(astro|md|mdx|json|yaml|yml|ts|js|css)$' || true)
+          files=$(git diff --name-only --diff-filter=ACMRT origin/${{ github.event.pull_request.base.ref }}...HEAD | grep -E '\.(astro|md|mdx|json|yaml|yml|ts|js|css)$' || true)
           if [ -n "$files" ]; then
             pnpm exec prettier --check $files
           fi
