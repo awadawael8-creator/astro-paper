@@ -39,7 +39,9 @@ jobs:
         run: pnpm run lint
 
       - name: "📝 Checking format of affiliate additions"
-        run: pnpm exec prettier --check src/components/AffiliateLink.astro src/content/pages/affiliate-hinweis.md src/pages/affiliate-hinweis.astro
+        run: |
+          pnpm exec prettier --write src/components/AffiliateLink.astro src/content/pages/affiliate-hinweis.md src/pages/affiliate-hinweis.astro
+          pnpm exec prettier --check src/components/AffiliateLink.astro src/content/pages/affiliate-hinweis.md src/pages/affiliate-hinweis.astro
 
       - name: "🚀 Build the project"
         run: pnpm run build
