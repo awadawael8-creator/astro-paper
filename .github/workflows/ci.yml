@@ -41,12 +41,20 @@ jobs:
       - name: "🔎 Lint code"
         run: pnpm run lint
 
-      - name: "📝 Checking format of changed files"
+      - name: "📝 Format changed files"
         shell: bash
         run: |
           files=$(git diff --name-only --diff-filter=ACMRT origin/${{ github.event.pull_request.base.ref }}...HEAD | grep -E '\.(astro|md|mdx|json|yaml|yml|ts|js|css)$' | grep -v '^src/worker.ts$' || true)
           if [ -n "$files" ]; then
+            pnpm exec prettier --write $files
             pnpm exec prettier --check $files
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add $files
+            if ! git diff --cached --quiet; then
+              git commit -m "chore: apply Prettier formatting to affiliate changes"
+              git push origin HEAD:${{ github.head_ref }}
+            fi
           fi
 
       - name: "🚀 Build the project"
