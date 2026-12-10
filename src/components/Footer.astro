@@ -24,11 +24,39 @@ const locale = Astro.currentLocale ?? "de";
       <span>Alle Rechte vorbehalten.</span>
     </div>
   </div>
-  <nav aria-label="Rechtliche Informationen" class="flex flex-wrap justify-center gap-x-5 gap-y-2 pb-6 text-sm text-foreground/70">
-    <a class="hover:text-accent underline underline-offset-4" href={getRelativeLocaleUrl(locale, "impressum")}>Impressum</a>
-    <a class="hover:text-accent underline underline-offset-4" href={getRelativeLocaleUrl(locale, "datenschutz")}>Datenschutz</a>
-    <a class="hover:text-accent underline underline-offset-4" href={getRelativeLocaleUrl(locale, "affiliate-hinweis")}>Affiliate-Hinweis</a>
-    <a class="hover:text-accent underline underline-offset-4" href={getRelativeLocaleUrl(locale, "about")}>Über uns</a>
-    <a class="hover:text-accent underline underline-offset-4" href={getRelativeLocaleUrl(locale, "kontakt")}>Kontakt</a>
+  <nav
+    aria-label="Rechtliche Informationen"
+    class="flex flex-wrap justify-center gap-x-5 gap-y-2 pb-6 text-sm text-foreground/70"
+  >
+    <a
+      class="hover:text-accent underline underline-offset-4"
+      href={getRelativeLocaleUrl(locale, "impressum")}
+    >
+      Impressum
+    </a>
+    <a
+      class="hover:text-accent underline underline-offset-4"
+      href={getRelativeLocaleUrl(locale, "datenschutz")}
+    >
+      Datenschutz
+    </a>
+    <a
+      class="hover:text-accent underline underline-offset-4"
+      href={getRelativeLocaleUrl(locale, "affiliate-hinweis")}
+    >
+      Affiliate-Hinweis
+    </a>
+    <a
+      class="hover:text-accent underline underline-offset-4"
+      href={getRelativeLocaleUrl(locale, "about")}
+    >
+      Über uns
+    </a>
+    <a
+      class="hover:text-accent underline underline-offset-4"
+      href={getRelativeLocaleUrl(locale, "kontakt")}
+    >
+      Kontakt
+    </a>
   </nav>
 </footer>
