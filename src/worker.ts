@@ -122,13 +122,14 @@ const worker = {
       if (!env.TAVILY_API_KEY) return json({ error: "Recherche ist noch nicht eingerichtet. Bitte den Cloudflare Secret TAVILY_API_KEY hinterlegen.", details: "Ohne Recherche-API werden keine aktuellen Produkte, Preise oder Quellen erfunden." }, 503);
       if (request.headers.get("authorization") !== "Bearer " + env.ADMIN_TOKEN) return json({ error: "Unauthorized" }, 401);
 
-      let body: { topic?: string; audience?: string };
-      try { body = await request.json() as { topic?: string; audience?: string }; }
+      let body: { topic?: string; audience?: string; autopilot?: boolean };
+      try { body = await request.json() as { topic?: string; audience?: string; autopilot?: boolean }; }
       catch { return json({ error: "Request body must be valid JSON." }, 400); }
 
       const topic = body.topic?.trim();
       if (!topic || topic.length > 180) return json({ error: "Please provide a topic (1–180 characters)." }, 400);
       const audience = (body.audience?.trim() || "deutschsprachige Einsteiger und Kaufinteressierte").slice(0, 180);
+      const autopilot = body.autopilot === true;
       const diagnosticId = crypto.randomUUID();
       const requestStartedAt = Date.now();
       const logStage = (name: string, extra: Record<string, string | number> = {}) => {
@@ -224,6 +225,8 @@ const worker = {
         hasComparisonTable: Number(/\|[^\n]+\|\s*\n\|\s*:?-{3,}/.test(diagnosticBody))
       });
       const report = qualityCheck(draft, research.slice(0, 4));
+      const approvalRequired = /(?:affiliate|partnerlink|werbung|anzeige|gesponsert|sponsored|bezahlte(?:s|r)?\s+kooperation|produktplatzierung|rabattcode|gutscheincode|tracking[-_/]?id|tag=|utm_(?:source|medium|campaign))/i.test(draft);
+      if (autopilot && approvalRequired) logStage("AUTOPILOT_APPROVAL_REQUIRED", { reason: "commercial_content_detected" });
       if (!report.passed) {
         return json({
           error: "Qualitätskontrolle nicht bestanden. Kein Entwurf gespeichert.",
@@ -236,8 +239,10 @@ const worker = {
       const title = (titleMatch?.[1] || topic).replace(/["\r\n]/g, "").trim().slice(0, 120);
       const slug = topic.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "artikel-entwurf";
       const date = new Date().toISOString();
+      const berlinDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      const publishAutomatically = autopilot && !approvalRequired;
       const timeKey = date.slice(0, 19).replace(/[-:T]/g, "") + "-" + crypto.randomUUID().slice(0, 8);
-      const filename = slug + "-" + timeKey + ".md";
+      const filename = (autopilot ? "autopilot-" + berlinDate + "-" : "") + slug + "-" + timeKey + ".md";
       const escapeYaml = (value: string) => value.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/[\r\n]/g, " ");
       const frontmatter = [
         "---",
@@ -245,7 +250,7 @@ const worker = {
         "pubDatetime: " + date,
         'title: "' + escapeYaml(title) + '"',
         "featured: false",
-        "draft: true",
+        "draft: " + String(!publishAutomatically),
         "tags:",
         "  - Gaming",
         "  - Technik",
@@ -255,7 +260,7 @@ const worker = {
         "",
         draft.trim(),
         "",
-        "*KI-gestützter Rechercheentwurf. Quellen und aktuelle Angaben vor Veröffentlichung redaktionell prüfen.*"
+        publishAutomatically ? "*Redaktionell recherchierter und automatisiert geprüfter Beitrag. Quellenstand: " + date.slice(0, 10) + ".*" : "*KI-gestützter Rechercheentwurf. Quellen und aktuelle Angaben vor Veröffentlichung redaktionell prüfen.*"
       ].join("\n");
 
       logStage("GITHUB_SAVE_STARTED");
@@ -269,7 +274,7 @@ const worker = {
           "User-Agent": "Tech-Gadget-Guide-Worker"
         },
         body: JSON.stringify({
-          message: "Add AI draft: " + title,
+          message: (publishAutomatically ? "Publish editorial article: " : "Add AI draft: ") + title,
           content: btoa(Array.from(new TextEncoder().encode(frontmatter), byte => String.fromCharCode(byte)).join("")),
           branch: "main"
         })
@@ -282,12 +287,12 @@ const worker = {
       const saved = await githubResponse.json() as { content?: { path?: string; html_url?: string } };
       return json({
         ok: true,
-        status: "saved_as_unpublished_draft",
+        status: publishAutomatically ? "published_editorial_article" : (autopilot && approvalRequired ? "approval_required_draft" : "saved_as_unpublished_draft"),
         title,
         quality: report,
         path: saved.content?.path,
         url: saved.content?.html_url,
-        note: "Der Entwurf wurde in GitHub gespeichert und bleibt draft: true. Vor Veröffentlichung Fakten und Quellen prüfen."
+        note: publishAutomatically ? "Der redaktionelle Beitrag wurde als veröffentlichter Artikel gespeichert." : (autopilot && approvalRequired ? "Kommerzielle Hinweise erkannt: Der Beitrag bleibt unveröffentlicht und benötigt deine Freigabe." : "Der Entwurf bleibt unveröffentlicht und benötigt eine redaktionelle Freigabe.")
       });
     }
     return env.ASSETS.fetch(request);
@@ -317,7 +322,7 @@ const worker = {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           api_key: env.TAVILY_API_KEY,
-          query: "aktuelle Gaming Hardware Technik Gadgets Kaufberatung Deutschland neue Produkte Trends",
+          query: "neutrale redaktionelle Themen Gaming Technik digitale Sicherheit Datenschutz Energieverbrauch Reparaturwissen Deutschland",
           search_depth: "basic",
           topic: "general",
           max_results: 8,
@@ -356,6 +361,11 @@ const worker = {
       }
       const existingPosts = await postsResponse.json() as Array<{ name?: string }>;
       const existingNames = existingPosts.map(item => (item.name || "").toLowerCase());
+      const berlinDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(scheduledDate);
+      if (existingNames.some(name => name.startsWith("autopilot-" + berlinDate + "-"))) {
+        console.log("AUTOPILOT_ALREADY_PUBLISHED_TODAY", berlinDate);
+        return;
+      }
       const slugify = (value: string) => value.toLowerCase().normalize("NFKD")
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/[^a-z0-9]+/g, "-")
@@ -385,7 +395,8 @@ const worker = {
         },
         body: JSON.stringify({
           topic: candidate.title,
-          audience: "deutschsprachige Gaming- und Technikinteressierte; redaktioneller Kaufberater"
+          audience: "deutschsprachige Gaming- und Technikinteressierte; neutraler, nicht-kommerzieller Informationsartikel ohne Affiliate-Links, Werbung, Sponsoring oder Kaufempfehlungen",
+          autopilot: true
         })
       }), env);
       const resultText = await draftResponse.text();
@@ -393,7 +404,8 @@ const worker = {
         console.error("AUTOPILOT_DRAFT_FAILED", draftResponse.status, resultText.slice(0, 1000));
         return;
       }
-      console.log("AUTOPILOT_DRAFT_SAVED", resultText.slice(0, 1000));
+      const result = JSON.parse(resultText) as { status?: string; title?: string };
+      console.log(result.status === "published_editorial_article" ? "AUTOPILOT_PUBLISHED" : "AUTOPILOT_APPROVAL_REQUIRED", resultText.slice(0, 1000));
     })().catch(error => {
       console.error("AUTOPILOT_FAILED", String(error).slice(0, 1000));
     });
