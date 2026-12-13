@@ -1,5 +1,5 @@
 /* eslint-disable no-console -- Cloudflare Worker logs are required for runtime diagnostics. */
-import { cleanSources, qualityCheck } from "./editorial-quality";
+import { cleanSources, qualityCheck, sourceDomainKey } from "./editorial-quality";
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   AI: {
@@ -159,7 +159,7 @@ const worker = {
         const searchData = await searchResponse.json() as { results?: Array<{ title?: string; url?: string; content?: string; raw_content?: string; score?: number }> };
         research = cleanSources(searchData.results || []);
         logStage("RESEARCH_COMPLETED", { sourceCount: research.length });
-        if (research.length < 4 || new Set(research.map(x => new URL(x.url!).hostname)).size < 3) return json({ error: "Zu wenige unabhängige Recherchequellen.", details: "Mindestens vier verwertbare URLs aus drei Domains erforderlich. Keine Veröffentlichung." }, 422);
+        if (research.length < 4 || new Set(research.map(x => sourceDomainKey(x.url || "")).filter(Boolean)).size < 3) return json({ error: "Zu wenige unabhängige Recherchequellen.", details: "Mindestens vier verwertbare URLs aus drei Domains erforderlich. Keine Veröffentlichung." }, 422);
       } catch (error) {
         return json({ error: "Die Web-Recherche konnte nicht durchgeführt werden.", details: String(error).slice(0, 300) }, 502);
       }
@@ -224,16 +224,37 @@ const worker = {
         hasFazit: Number(/^##\s+Fazit\s*$/im.test(diagnosticBody)),
         hasComparisonTable: Number(/\|[^\n]+\|\s*\n\|\s*:?-{3,}/.test(diagnosticBody))
       });
-      const report = qualityCheck(draft, research.slice(0, 4));
+      let report = qualityCheck(draft, research.slice(0, 4));
+      // One bounded repair for editorial warnings; hard source and integrity failures remain blocking.
+      if (report.passed && report.warnings.length > 0) {
+        logStage("AI_CORRECTION_STARTED", { warningCount: report.warnings.length });
+        try {
+          const correction = await env.AI.run(MODEL, {
+            max_completion_tokens: 3500,
+            chat_template_kwargs: { enable_thinking: false },
+            temperature: 0.1,
+            messages: [
+              { role: "system", content: "Du bist ein sorgfältiger Technikredakteur. Verbessere den vorhandenen Artikel gezielt anhand der Hinweise. Bewahre belegte Fakten und Quellenmarken. Nutze ausschließlich die bereitgestellten vier Quellen, erfinde nichts und entferne unbelegte konkrete Behauptungen lieber. Keine neuen Produkte, Preise oder technischen Daten hinzufügen. Gib nur den vollständigen Markdown-Artikel zurück." },
+              { role: "user", content: "Thema: " + topic + "\nHinweise:\n- " + report.warnings.join("\n- ") + "\n\nQuellen:\n" + sourcePack + "\n\nBisheriger Artikel:\n" + draft + "\n\nBitte nur die genannten Punkte verbessern und alle korrekten Quellenbelege erhalten." }
+            ]
+          }, { rejectIfBusy: true });
+          const correctedText = extractModelText(correction);
+          if (correctedText.trim()) {
+            const correctedDraft = completeEditorialStructure(correctedText, research.slice(0, 4), topic);
+            report = qualityCheck(correctedDraft, research.slice(0, 4));
+            draft = correctedDraft;
+            logStage("AI_CORRECTION_COMPLETED", { remainingWarnings: report.warnings.length, hardFailures: report.issues.length });
+          } else logStage("AI_CORRECTION_FAILED", { reason: "empty_response" });
+        } catch (error) { logStage("AI_CORRECTION_FAILED", { reason: String(error).slice(0, 250) }); }
+      }
+      logStage("QUALITY_RECHECK_COMPLETED", { passed: Number(report.passed), hardFailures: report.issues.length, warnings: report.warnings.length });
       const approvalRequired = /(?:affiliate|partnerlink|werbung|anzeige|gesponsert|sponsored|bezahlte(?:s|r)?\s+kooperation|produktplatzierung|rabattcode|gutscheincode|tracking[-_/]?id|tag=|utm_(?:source|medium|campaign))/i.test(draft);
       if (autopilot && approvalRequired) logStage("AUTOPILOT_APPROVAL_REQUIRED", { reason: "commercial_content_detected" });
       if (!report.passed) {
-        return json({
-          error: "Qualitätskontrolle nicht bestanden. Kein Entwurf gespeichert.",
-          details: report.issues.join(" | "),
-          quality: report
-        }, 422);
+        logStage("EDITORIAL_HARD_GATE_FAILED", { hardFailures: report.issues.length });
+        return json({ error: "Harte Qualitätsprüfung nicht bestanden. Keine Veröffentlichung.", details: report.issues.join(" | "), quality: report }, 422);
       }
+      if (report.warnings.length) logStage("EDITORIAL_WARNINGS_ACCEPTED", { warningCount: report.warnings.length });
 
       const titleMatch = draft.match(/^#\s+(.+)$/m);
       const title = (titleMatch?.[1] || topic).replace(/["\r\n]/g, "").trim().slice(0, 120);
@@ -322,7 +343,7 @@ const worker = {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           api_key: env.TAVILY_API_KEY,
-          query: "neutrale redaktionelle Themen Gaming Technik digitale Sicherheit Datenschutz Energieverbrauch Reparaturwissen Deutschland",
+          query: "aktuelle neutrale Themen Gaming PC Hardware Konsolen PlayStation Xbox Nintendo Gaming-Zubehör Monitore Headsets Technik digitale Sicherheit für Gamer Deutschland",
           search_depth: "basic",
           topic: "general",
           max_results: 8,
@@ -337,12 +358,13 @@ const worker = {
       const discoveryData = await discovery.json() as {
         results?: Array<{ title?: string; url?: string; content?: string }>;
       };
+      const relevantTopic = /gaming|gamer|spiel|konsole|playstation|ps5|xbox|nintendo|pc|grafik|monitor|headset|hardware|grafikkarte|prozessor|ssd|ram|technik|smartphone|laptop|computer|zubehör|tastatur|maus|controller|wlan|router|ki|künstliche intelligenz|datenschutz|cybersicherheit|passwort|phishing|bluetooth|usb|oled|display/i;
       const candidates = (discoveryData.results || [])
         .map(item => ({ title: (item.title || "").trim(), url: item.url || "" }))
-        .filter(item => item.title.length >= 24 && item.title.length <= 150 && item.url.startsWith("https://"));
+        .filter(item => item.title.length >= 24 && item.title.length <= 150 && item.url.startsWith("https://") && relevantTopic.test(item.title));
 
       if (!candidates.length) {
-        console.log("AUTOPILOT_NO_TOPIC: no suitable topic found.");
+        console.log("AUTOPILOT_NO_RELEVANT_TOPIC: no gaming/technology topic passed the relevance filter.");
         return;
       }
 
